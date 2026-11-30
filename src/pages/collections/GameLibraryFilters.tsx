@@ -7,7 +7,7 @@ import {
   SlidersHorizontal,
   Star,
 } from "lucide-react";
-import type { GameStatusFilter } from "../../types/filters";
+import type { DateRangeSelection, GameStatusFilter } from "../../types/filters";
 import { useState } from "react";
 import SelectDropdown from "./SelectDropdown";
 import DateRangeFilter from "./DateRangeFilter";
@@ -59,6 +59,8 @@ type GameLibraryFiltersProps = {
     label: string;
     value: string;
   }) => void;
+
+  handleDateRangeApply: (data: DateRangeSelection) => void;
 };
 
 const selectDotColor = (gameStatus: string) => {
@@ -89,6 +91,7 @@ export default function GameLibraryFilters({
   handleDeviceFilterChange,
   handleRatingFilterChange,
   handleSortChange,
+  handleDateRangeApply,
 }: GameLibraryFiltersProps) {
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
   const [showDateRangeFilter, setShowDateRangeFilter] = useState(false);
@@ -216,7 +219,10 @@ export default function GameLibraryFilters({
             className="fixed top-0 left-0 bg-background/90 w-full h-full"
             onClick={handleDateRangeClose}
           />
-          <DateRangeFilter handleDateRangeClose={handleDateRangeClose} />
+          <DateRangeFilter
+            handleDateRangeClose={handleDateRangeClose}
+            handleDateRangeApply={handleDateRangeApply}
+          />
         </>
       )}
     </section>

@@ -8,6 +8,7 @@ type SelectDropdownProps = {
   selectedOption: { label: string; value: string } | undefined;
   onSelectedOption: (option: { label: string; value: string }) => void;
   textAlign?: string;
+  disabled?: boolean;
 };
 
 export default function SelectDropdown({
@@ -18,10 +19,11 @@ export default function SelectDropdown({
   selectedOption,
   onSelectedOption,
   textAlign,
+  disabled,
 }: SelectDropdownProps) {
   return (
     <label
-      className={`relative inline-flex items-center gap-2 border border-text-muted/30 rounded py-2 px-3 text-xs bg-background focus-within:border-text-primary ${textAlign === "between" ? "justify-between" : "justify-center"}`}
+      className={`relative inline-flex items-center gap-2 border border-text-muted/30 rounded py-2 px-3 text-xs bg-background focus-within:border-text-primary ${textAlign === "between" ? "justify-between" : "justify-center"} ${disabled ? "opacity-50" : "opacity-100"}`}
     >
       {Icon && <Icon aria-hidden="true" className="size-4 text-text-primary" />}
       <span className="text-text-primary">
@@ -44,6 +46,7 @@ export default function SelectDropdown({
             value: selectedOption.value,
           });
         }}
+        disabled={disabled}
       >
         {options &&
           options.map((option) => (

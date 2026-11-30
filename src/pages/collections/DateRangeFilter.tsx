@@ -1,51 +1,22 @@
 import { X } from "lucide-react";
 import SelectDropdown from "./SelectDropdown";
 import { useState } from "react";
-
-const dateFieldOptions = [
-  { label: "Date Added", value: "Date Added" },
-  { label: "Date Started", value: "Date Started" },
-  { label: "Date Finished", value: "Date Finished" },
-];
-
-const quickPresetsOptions = [
-  { label: "All Time", value: "All Time" },
-  { label: "This Month", value: "This Month" },
-  { label: "Last Month", value: "Last Month" },
-  { label: "This Year", value: "This Year" },
-  { label: "Last Year", value: "Last Year" },
-];
-
-// placeholder
-const yearFilterOptions = [
-  { label: "Select Year", value: "" },
-  { label: "2026", value: "2026" },
-  { label: "2025", value: "2025" },
-  { label: "2024", value: "2024" },
-];
-
-const monthFilterOptions = [
-  { label: "All Months", value: "" },
-  { label: "Jan", value: "January" },
-  { label: "Feb", value: "February" },
-  { label: "Mar", value: "March" },
-  { label: "Apr", value: "April" },
-  { label: "May", value: "May" },
-  { label: "Jun", value: "June" },
-  { label: "Jul", value: "July" },
-  { label: "Aug", value: "August" },
-  { label: "Sept", value: "September" },
-  { label: "Oct", value: "October" },
-  { label: "Nov", value: "November" },
-  { label: "Dec", value: "December" },
-];
+import {
+  yearFilterOptions,
+  monthFilterOptions,
+  quickPresetsOptions,
+  dateFieldOptions,
+} from "./gameLibraryOptions";
+import type { DateRangeSelection } from "../../types/filters";
 
 type DateRangeFilterProps = {
   handleDateRangeClose: () => void;
+  handleDateRangeApply: (dateData: DateRangeSelection) => void;
 };
 
 export default function DateRangeFilter({
   handleDateRangeClose,
+  handleDateRangeApply,
 }: DateRangeFilterProps) {
   const [selectedYearFilter, setSelectedYearFilter] = useState(
     yearFilterOptions.at(0),
@@ -63,7 +34,14 @@ export default function DateRangeFilter({
 
   const handleSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
-    
+    handleDateRangeApply({
+      dateField: selectedDateField?.value,
+      preset: selectedQuickPreset,
+      year: selectedYearFilter?.value,
+      month: selectedMonthFilter?.value,
+      startDate: selectedStartDate,
+      endDate: selectedEndDate,
+    });
   };
 
   const handleYearChange = ({
@@ -175,6 +153,7 @@ export default function DateRangeFilter({
               selectedOption={selectedMonthFilter}
               onSelectedOption={handleMonthChange}
               textAlign="between"
+              disabled={true}
             />
           </div>
         </div>

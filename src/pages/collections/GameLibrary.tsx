@@ -9,6 +9,8 @@ import {
   ratingFilterOptions,
 } from "./gameLibraryOptions";
 
+import type { DateRangeSelection } from "../../types/filters";
+
 type GameLibraryProps = {
   games: typeof gameData;
 };
@@ -36,6 +38,12 @@ export default function GameLibrary({ games }: GameLibraryProps) {
   const [selectedRatingFilter, setSelectedRatingFilter] = useState(
     ratingFilterOptions.at(0),
   );
+  const [selectedDateRangeFilters, setSelectedDateRangeFilters] =
+    useState<DateRangeSelection | null>(null);
+
+  const handleDateRangeApply = (data: DateRangeSelection) => {
+    setSelectedDateRangeFilters(data);
+  };
 
   // status[0] - game status, status[1] - isChecked value
   const checkedStatuses = Object.entries(gameStatusFilters)
@@ -47,10 +55,9 @@ export default function GameLibrary({ games }: GameLibraryProps) {
       checkedStatuses.includes(game.status) ||
       game.platform === selectedPlatformFilter?.value ||
       game.device === selectedDeviceFilter?.value ||
-      (game.rating && Number(game.rating) >= Number(selectedRatingFilter?.value)),
+      (game.rating &&
+        Number(game.rating) >= Number(selectedRatingFilter?.value)),
   );
-
-  console.log(filteredGames);
 
   return (
     <section className="section-card">
@@ -63,7 +70,7 @@ export default function GameLibrary({ games }: GameLibraryProps) {
             {checkedStatuses.length > 0 ||
             (selectedPlatformFilter &&
               selectedPlatformFilter.value.length > 0) ||
-            (selectedDeviceFilter && selectedDeviceFilter.value.length > 0) || 
+            (selectedDeviceFilter && selectedDeviceFilter.value.length > 0) ||
             (selectedRatingFilter && selectedRatingFilter.value.length > 0)
               ? filteredGames.length
               : games.length}
@@ -95,6 +102,7 @@ export default function GameLibrary({ games }: GameLibraryProps) {
         handlePlatformFilterChange={setSelectedPlatformFilter}
         handleRatingFilterChange={setSelectedRatingFilter}
         handleSortChange={setSelectedSortOption}
+        handleDateRangeApply={handleDateRangeApply}
       />
 
       {/* results */}
