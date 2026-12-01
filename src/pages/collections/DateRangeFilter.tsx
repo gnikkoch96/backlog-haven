@@ -183,7 +183,7 @@ export default function DateRangeFilter({
               selectedOption={selectedMonthFilter}
               onSelectedOption={handleMonthChange}
               textAlign="between"
-              disabled={true}
+              disabled={selectedYearFilter?.value === ""}
             />
           </div>
         </div>
