@@ -1,4 +1,4 @@
-import { LibraryBig, Search, X } from "lucide-react";
+import { LibraryBig, Search} from "lucide-react";
 import { gameData } from "../../mocks/gameData";
 import GameLibraryFilters from "./GameLibraryFilters";
 import { useState } from "react";
