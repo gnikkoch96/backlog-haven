@@ -1,15 +1,14 @@
+import { PlayingCardsFan } from "lucide-react";
 import Stats from "../../components/Stats";
 import { GAME_STATUS } from "../../constants/gameStatus";
 import { gameData } from "../../mocks/gameData";
 import type { StatItem } from "../../types/stats";
 
 type CollectionStatsProps = {
-  games: typeof gameData
-}
+  games: typeof gameData;
+};
 
-
-export default function CollectionStats({games} : CollectionStatsProps) {
-
+export default function CollectionStats({ games }: CollectionStatsProps) {
   // total games
   const totalGames = games.length;
 
@@ -33,17 +32,20 @@ export default function CollectionStats({games} : CollectionStatsProps) {
     (game) => game.status === GAME_STATUS.ABANDONED,
   ).length;
 
-  // avg rating
-  const ratedGames = games.filter((game) => game.rating !== null).length;
+  // completion rate
+  const completionRate = (completedGames / totalGames) * 100;
 
-  const avgRating = Number(
-    (
-      games.reduce((acc, curr) => {
-        if (curr.rating == null) return acc;
-        return acc + curr.rating;
-      }, 0) / ratedGames
-    ).toFixed(2),
-  );
+  // avg rating
+  // const ratedGames = games.filter((game) => game.rating !== null).length;
+
+  // const avgRating = Number(
+  //   (
+  //     games.reduce((acc, curr) => {
+  //       if (curr.rating == null) return acc;
+  //       return acc + curr.rating;
+  //     }, 0) / ratedGames
+  //   ).toFixed(2),
+  // );
 
   const stats: StatItem[] = [
     { label: "Total", value: totalGames },
@@ -51,13 +53,16 @@ export default function CollectionStats({games} : CollectionStatsProps) {
     { label: "Completed", value: completedGames },
     { label: "Backlog", value: backlogGames },
     { label: "Abandoned", value: abandonedGames },
-    { label: "Avg. Rating", value: avgRating },
+    { label: "Completion %", value: Number(completionRate.toFixed(2)) },
   ];
 
   return (
     <section className="section-card">
       {/* todo add an image in the background */}
-      <h2 className="text-text-primary text-xl font-semibold">My Collection</h2>
+      <h2 className="flex gap-2 text-text-primary text-xl font-semibold">
+        <PlayingCardsFan className="text-accent" />
+        My Collection (All Time)
+      </h2>
       <Stats stats={stats} />
     </section>
   );
