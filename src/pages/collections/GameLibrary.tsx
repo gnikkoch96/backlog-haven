@@ -1,4 +1,4 @@
-import { LibraryBig, Search } from "lucide-react";
+import { LibraryBig, Search, X } from "lucide-react";
 import { gameData } from "../../mocks/gameData";
 import GameLibraryFilters from "./GameLibraryFilters";
 import { useState } from "react";
@@ -11,6 +11,7 @@ import {
 } from "./gameLibraryOptions";
 
 import type { DateRangeSelection } from "../../types/filters";
+import ActiveFilterPill from "./ActiveFilterPill";
 
 type GameLibraryProps = {
   games: typeof gameData;
@@ -197,6 +198,36 @@ export default function GameLibrary({ games }: GameLibraryProps) {
         handleSortChange={setSelectedSortOption}
         handleDateRangeApply={handleDateRangeApply}
       />
+
+      {/* active filter pill */}
+      <div className="flex flex-wrap gap-2">
+        {selectedPlatformFilter?.value && (
+          <ActiveFilterPill
+            label={`Platform - ${selectedPlatformFilter?.label}`}
+            handleClose={() =>
+              setSelectedPlatformFilter(platformFilterOptions.at(0))
+            }
+          />
+        )}
+
+        {selectedDeviceFilter?.value && (
+          <ActiveFilterPill
+            label={`Device - ${selectedDeviceFilter?.label}`}
+            handleClose={() =>
+              setSelectedDeviceFilter(deviceFilterOptions.at(0))
+            }
+          />
+        )}
+
+        {selectedRatingFilter?.value && (
+          <ActiveFilterPill
+            label={`Rating ≥ ${selectedRatingFilter.label}`}
+            handleClose={() =>
+              setSelectedRatingFilter(ratingFilterOptions.at(0))
+            }
+          />
+        )}
+      </div>
 
       {/* results */}
     </section>
