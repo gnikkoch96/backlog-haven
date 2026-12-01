@@ -103,15 +103,15 @@ export default function GameLibraryFilters({
   };
 
   return (
-    <section className="section-card">
+    <section className="section-card border-none p-0">
       <div className="flex flex-col gap-2">
         {/* status button filter */}
-        <ul className="flex gap-2 truncate overflow-x-auto text-text-muted bg-background rounded border border-text-muted/30 p-1">
+        <ul className="flex gap-2 truncate overflow-x-auto text-text-muted p-1">
           {Object.entries(gameStatusFilters).map((gameStatusFilter) => {
             const [gameStatus, isGameStatusChecked] = gameStatusFilter;
 
             return (
-              <li key={gameStatus} className="flex gap-1">
+              <li key={gameStatus} className="flex gap-1 border border-text-muted/30 bg-background rounded">
                 <input
                   type="checkbox"
                   name="gameStatusFilter"
