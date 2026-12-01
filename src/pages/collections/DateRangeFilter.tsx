@@ -10,27 +10,55 @@ import {
 import type { DateRangeSelection } from "../../types/filters";
 
 type DateRangeFilterProps = {
+  selectedDateRangeFilters: DateRangeSelection | null;
   handleDateRangeClose: () => void;
   handleDateRangeApply: (dateData: DateRangeSelection) => void;
 };
 
 export default function DateRangeFilter({
+  selectedDateRangeFilters,
   handleDateRangeClose,
   handleDateRangeApply,
 }: DateRangeFilterProps) {
   const [selectedYearFilter, setSelectedYearFilter] = useState(
-    yearFilterOptions.at(0),
+    selectedDateRangeFilters
+      ? yearFilterOptions.find(
+          (option) => option.value === selectedDateRangeFilters.year,
+        )
+      : yearFilterOptions.at(0),
   );
+
   const [selectedMonthFilter, setSelectedMonthFilter] = useState(
-    monthFilterOptions.at(0),
+    selectedDateRangeFilters
+      ? monthFilterOptions.find(
+          (option) => option.value === selectedDateRangeFilters.month,
+        )
+      : monthFilterOptions.at(0),
   );
-  const [selectedQuickPreset, setSelectedQuickPreset] =
-    useState<string>("All Time");
+  const [selectedQuickPreset, setSelectedQuickPreset] = useState<
+    DateRangeSelection["preset"]
+  >(
+    selectedDateRangeFilters
+      ? quickPresetsOptions.find(
+          (option) => option.value === selectedDateRangeFilters.preset,
+        )?.value
+      : "All Time",
+  );
+
   const [selectedDateField, setSelectedDateField] = useState(
-    dateFieldOptions.at(0),
+    selectedDateRangeFilters
+      ? dateFieldOptions.find(
+          (option) => option.value === selectedDateRangeFilters.dateField,
+        )
+      : dateFieldOptions.at(0),
   );
-  const [selectedStartDate, setSelectedStartDate] = useState<string>("");
-  const [selectedEndDate, setSelectedEndDate] = useState<string>("");
+
+  const [selectedStartDate, setSelectedStartDate] = useState(
+    selectedDateRangeFilters ? selectedDateRangeFilters.startDate : "",
+  );
+  const [selectedEndDate, setSelectedEndDate] = useState(
+    selectedDateRangeFilters ? selectedDateRangeFilters.endDate : "",
+  );
 
   const handleSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -42,6 +70,8 @@ export default function DateRangeFilter({
       startDate: selectedStartDate,
       endDate: selectedEndDate,
     });
+
+    handleDateRangeClose();
   };
 
   const handleYearChange = ({

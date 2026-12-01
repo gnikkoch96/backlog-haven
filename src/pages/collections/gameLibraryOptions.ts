@@ -62,7 +62,7 @@ export const quickPresetsOptions = [
   { label: "Last Month", value: "Last Month" },
   { label: "This Year", value: "This Year" },
   { label: "Last Year", value: "Last Year" },
-];
+] as const;
 
 // placeholder
 export const yearFilterOptions = [

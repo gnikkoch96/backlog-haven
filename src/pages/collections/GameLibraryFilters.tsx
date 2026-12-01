@@ -22,6 +22,7 @@ type GameLibraryFiltersProps = {
   gameStatusFilters: GameStatusFilter;
   selectedSortOption: { label: string; value: string } | undefined;
   selectedPlatformFilter: { label: string; value: string } | undefined;
+  selectedDateRangeFilters: DateRangeSelection | null;
   selectedDeviceFilter: { label: string; value: string } | undefined;
   selectedRatingFilter: { label: string; value: string } | undefined;
   handleGameStatusFilterChanges: (
@@ -86,6 +87,7 @@ export default function GameLibraryFilters({
   selectedPlatformFilter,
   selectedDeviceFilter,
   selectedRatingFilter,
+  selectedDateRangeFilters,
   handleGameStatusFilterChanges,
   handlePlatformFilterChange,
   handleDeviceFilterChange,
@@ -220,6 +222,7 @@ export default function GameLibraryFilters({
             onClick={handleDateRangeClose}
           />
           <DateRangeFilter
+            selectedDateRangeFilters={selectedDateRangeFilters}
             handleDateRangeClose={handleDateRangeClose}
             handleDateRangeApply={handleDateRangeApply}
           />

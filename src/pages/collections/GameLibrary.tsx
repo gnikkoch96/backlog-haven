@@ -7,6 +7,7 @@ import {
   platformFilterOptions,
   deviceFilterOptions,
   ratingFilterOptions,
+  monthFilterOptions,
 } from "./gameLibraryOptions";
 
 import type { DateRangeSelection } from "../../types/filters";
@@ -45,19 +46,109 @@ export default function GameLibrary({ games }: GameLibraryProps) {
     setSelectedDateRangeFilters(data);
   };
 
+  const dateRangeFilter = (game: (typeof gameData)[0]): boolean => {
+    if (selectedDateRangeFilters === null) return true;
+
+    const currentDate = new Date();
+    let gameDate;
+
+    if (selectedDateRangeFilters?.dateField === "Date Added") {
+      gameDate = new Date(game.dateAdded);
+    } else if (selectedDateRangeFilters?.dateField === "Date Started") {
+      if (game.dateStarted === null) return false;
+      gameDate = new Date(game.dateStarted);
+    } else {
+      if (game.dateFinished === null) return false;
+      gameDate = new Date(game.dateFinished);
+    }
+
+    // check for quick preset
+    if (selectedDateRangeFilters.preset) {
+      switch (selectedDateRangeFilters.preset) {
+        case "All Time":
+          return true;
+        case "This Month":
+          return (
+            currentDate.getUTCFullYear() === gameDate.getUTCFullYear() &&
+            currentDate.getUTCMonth() === gameDate.getUTCMonth()
+          );
+        case "Last Month":
+          // handles edge case where we are in january and the year count changes for last month
+          const lastMonth = new Date(
+            Date.UTC(
+              currentDate.getUTCFullYear(),
+              currentDate.getUTCMonth() - 1,
+              1,
+            ),
+          );
+          return (
+            lastMonth.getUTCFullYear() === gameDate.getUTCFullYear() &&
+            lastMonth.getUTCMonth() === gameDate.getUTCMonth()
+          );
+        case "This Year":
+          return currentDate.getUTCFullYear() === gameDate.getUTCFullYear();
+        case "Last Year":
+          return currentDate.getUTCFullYear() - 1 === gameDate.getUTCFullYear();
+      }
+    } else if (
+      // check for year and/or month
+      selectedDateRangeFilters.year &&
+      selectedDateRangeFilters.year !== ""
+    ) {
+      if (
+        selectedDateRangeFilters.month &&
+        selectedDateRangeFilters.month !== ""
+      ) {
+        // year and month
+        return (
+          String(gameDate.getUTCFullYear()) === selectedDateRangeFilters.year &&
+          monthFilterOptions.at(gameDate.getUTCMonth() + 1)?.value ===
+            selectedDateRangeFilters.month
+        );
+      }
+
+      // year only
+      return (
+        String(gameDate.getUTCFullYear()) === selectedDateRangeFilters.year
+      );
+    } else {
+      // custom range
+      const startDate = new Date(selectedDateRangeFilters.startDate!);
+      const endDate = new Date(selectedDateRangeFilters.endDate!);
+
+      return startDate <= gameDate && gameDate <= endDate;
+    }
+  };
+
   // status[0] - game status, status[1] - isChecked value
   const checkedStatuses = Object.entries(gameStatusFilters)
     .filter((status) => status[1] === true)
     .map((status) => status[0]);
 
-  const filteredGames = games.filter(
-    (game) =>
-      checkedStatuses.includes(game.status) ||
-      game.platform === selectedPlatformFilter?.value ||
-      game.device === selectedDeviceFilter?.value ||
-      (game.rating &&
-        Number(game.rating) >= Number(selectedRatingFilter?.value)),
-  );
+  const filteredGames = games.filter((game) => {
+    const matchesStatus =
+      checkedStatuses.length === 0 || checkedStatuses.includes(game.status);
+
+    const matchesPlatform =
+      !selectedPlatformFilter?.value ||
+      game.platform === selectedPlatformFilter?.value;
+
+    const matchesDevice =
+      !selectedDeviceFilter?.value ||
+      game.device === selectedDeviceFilter.value;
+
+    const matchesRating =
+      !selectedRatingFilter?.value ||
+      (game.rating && game.rating >= Number(selectedRatingFilter.value));
+
+    return (
+      matchesStatus &&
+      dateRangeFilter(game) &&
+      matchesDevice &&
+      matchesPlatform &&
+      matchesRating
+    );
+  });
 
   return (
     <section className="section-card">
@@ -71,7 +162,8 @@ export default function GameLibrary({ games }: GameLibraryProps) {
             (selectedPlatformFilter &&
               selectedPlatformFilter.value.length > 0) ||
             (selectedDeviceFilter && selectedDeviceFilter.value.length > 0) ||
-            (selectedRatingFilter && selectedRatingFilter.value.length > 0)
+            (selectedRatingFilter && selectedRatingFilter.value.length > 0) ||
+            selectedDateRangeFilters
               ? filteredGames.length
               : games.length}
           </span>
@@ -98,6 +190,7 @@ export default function GameLibrary({ games }: GameLibraryProps) {
         selectedDeviceFilter={selectedDeviceFilter}
         selectedPlatformFilter={selectedPlatformFilter}
         selectedRatingFilter={selectedRatingFilter}
+        selectedDateRangeFilters={selectedDateRangeFilters}
         handleDeviceFilterChange={setSelectedDeviceFilter}
         handlePlatformFilterChange={setSelectedPlatformFilter}
         handleRatingFilterChange={setSelectedRatingFilter}

@@ -7,7 +7,14 @@ export type GameStatusFilter = {
 
 export type DateRangeSelection = {
   dateField: string | undefined;
-  preset: string;
+  preset:
+    | "All Time"
+    | "This Month"
+    | "Last Month"
+    | "This Year"
+    | "Last Year"
+    | ""
+    | undefined;
   month: string | undefined;
   year: string | undefined;
   startDate: string | undefined;
