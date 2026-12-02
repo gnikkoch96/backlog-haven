@@ -136,6 +136,7 @@ export default function GameLibrary({ games }: GameLibraryProps) {
     .map((status) => status[0]);
 
   const filteredGames = games.filter((game) => {
+    // note for each matches the first check is a bypass check if the filter is not used
     const matchesStatus =
       checkedStatuses.length === 0 || checkedStatuses.includes(game.status);
 
@@ -179,14 +180,7 @@ export default function GameLibrary({ games }: GameLibraryProps) {
           <LibraryBig className="text-accent" />
           <h2 className="text-xl font-semibold">Game Library</h2>
           <span className="border border-text-muted/30 rounded-xl px-2 bg-background text-sm">
-            {checkedStatuses.length > 0 ||
-            (selectedPlatformFilter &&
-              selectedPlatformFilter.value.length > 0) ||
-            (selectedDeviceFilter && selectedDeviceFilter.value.length > 0) ||
-            (selectedRatingFilter && selectedRatingFilter.value.length > 0) ||
-            selectedDateRangeFilters
-              ? filteredGames.length
-              : games.length}
+            {filteredGames.length}
           </span>
         </span>
 
