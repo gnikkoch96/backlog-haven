@@ -59,9 +59,22 @@ export default function DateRangeFilter({
   const [selectedEndDate, setSelectedEndDate] = useState(
     selectedDateRangeFilters ? selectedDateRangeFilters.endDate : "",
   );
+  const [customDateRangeError, setCustomDateRangeError] = useState(false);
 
   const handleSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (
+      !selectedQuickPreset &&
+      !selectedYearFilter?.value &&
+      (!selectedStartDate ||
+        !selectedEndDate ||
+        new Date(selectedStartDate) > new Date(selectedEndDate))
+    ) {
+      setCustomDateRangeError(true);
+      return;
+    }
+    setCustomDateRangeError(false);
+
     handleDateRangeApply({
       dateField: selectedDateField?.value,
       preset: selectedQuickPreset,
@@ -107,7 +120,7 @@ export default function DateRangeFilter({
   return (
     <form
       onSubmit={handleSubmit}
-      className="fixed flex flex-col gap-3 left-0 bottom-0 z-11 border border-accent/30 w-full h-130 bg-surface rounded-t-2xl text-text-primary p-5"
+      className="fixed flex flex-col gap-3 left-0 bottom-0 z-11 border border-accent/30 w-full bg-surface rounded-t-2xl text-text-primary p-5 max-h-dvh overflow-y-auto"
     >
       {/* date range label + close */}
       <div className="flex justify-between items-center">
@@ -183,7 +196,10 @@ export default function DateRangeFilter({
               selectedOption={selectedMonthFilter}
               onSelectedOption={handleMonthChange}
               textAlign="between"
-              disabled={selectedYearFilter?.value === ""}
+              disabled={
+                selectedYearFilter?.value === "" ||
+                selectedYearFilter === undefined
+              }
             />
           </div>
         </div>
@@ -205,8 +221,8 @@ export default function DateRangeFilter({
 
                 // reset other fields
                 setSelectedQuickPreset("");
-                setSelectedYearFilter(undefined);
-                setSelectedMonthFilter(undefined);
+                setSelectedYearFilter(yearFilterOptions.at(0));
+                setSelectedMonthFilter(monthFilterOptions.at(0));
               }}
               className="border border-text-muted/30 rounded py-2 px-3 text-xs bg-background focus-within:border-text-primary"
             />
@@ -222,16 +238,21 @@ export default function DateRangeFilter({
 
                 // reset other fields
                 setSelectedQuickPreset("");
-                setSelectedYearFilter(undefined);
-                setSelectedMonthFilter(undefined);
+                setSelectedYearFilter(yearFilterOptions.at(0));
+                setSelectedMonthFilter(monthFilterOptions.at(0));
               }}
               className="border border-text-muted/30 rounded py-2 px-3 text-xs bg-background focus-within:border-text-primary"
             />
           </div>
         </div>
       </div>
+      {customDateRangeError && (
+        <span className="text-sm text-backlog">
+          Enter both dates. The start date must be on or before the end date.
+        </span>
+      )}
 
-      <hr className="border-text-muted/30 mt-5 -mx-5" />
+      <hr className="border-text-muted/30 mt-2 -mx-5" />
 
       {/* action buttons */}
       <div className="flex justify-between items-center text-sm">
@@ -240,10 +261,11 @@ export default function DateRangeFilter({
           className="bg-background py-2 px-3 rounded text-text-muted"
           onClick={() => {
             setSelectedQuickPreset("All Time");
-            setSelectedYearFilter(undefined);
-            setSelectedMonthFilter(undefined);
+            setSelectedYearFilter(yearFilterOptions.at(0));
+            setSelectedMonthFilter(monthFilterOptions.at(0));
             setSelectedStartDate("");
             setSelectedEndDate("");
+            setCustomDateRangeError(false);
           }}
         >
           Reset Date
