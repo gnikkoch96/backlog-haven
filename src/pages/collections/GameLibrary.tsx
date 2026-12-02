@@ -1,4 +1,4 @@
-import { LibraryBig, Search} from "lucide-react";
+import { LibraryBig, Search } from "lucide-react";
 import { gameData } from "../../mocks/gameData";
 import GameLibraryFilters from "./GameLibraryFilters";
 import { useState } from "react";
@@ -22,6 +22,15 @@ const initialFilterOptions = {
   Completed: false,
   Backlog: false,
   Abandoned: false,
+};
+
+const formatDate = (date: string) => {
+  return new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(date));
 };
 
 export default function GameLibrary({ games }: GameLibraryProps) {
@@ -203,7 +212,7 @@ export default function GameLibrary({ games }: GameLibraryProps) {
       <div className="flex flex-wrap gap-2">
         {selectedPlatformFilter?.value && (
           <ActiveFilterPill
-            label={`Platform - ${selectedPlatformFilter?.label}`}
+            label={`Platform · ${selectedPlatformFilter?.label}`}
             handleClose={() =>
               setSelectedPlatformFilter(platformFilterOptions.at(0))
             }
@@ -212,7 +221,7 @@ export default function GameLibrary({ games }: GameLibraryProps) {
 
         {selectedDeviceFilter?.value && (
           <ActiveFilterPill
-            label={`Device - ${selectedDeviceFilter?.label}`}
+            label={`Device · ${selectedDeviceFilter?.label}`}
             handleClose={() =>
               setSelectedDeviceFilter(deviceFilterOptions.at(0))
             }
@@ -227,6 +236,38 @@ export default function GameLibrary({ games }: GameLibraryProps) {
             }
           />
         )}
+
+        {selectedDateRangeFilters &&
+          (selectedDateRangeFilters.preset ? (
+            // preset pill
+            <ActiveFilterPill
+              label={`${selectedDateRangeFilters.dateField} · ${selectedDateRangeFilters.preset}`}
+              handleClose={() => setSelectedDateRangeFilters(null)}
+            />
+          ) : selectedDateRangeFilters.year ? (
+            selectedDateRangeFilters.month ? (
+              // month year pill
+              <ActiveFilterPill
+                label={`${selectedDateRangeFilters.dateField} · ${selectedDateRangeFilters.month} ${selectedDateRangeFilters.year}`}
+                handleClose={() => setSelectedDateRangeFilters(null)}
+              />
+            ) : (
+              // year pill
+              <ActiveFilterPill
+                label={`${selectedDateRangeFilters.dateField} · ${selectedDateRangeFilters.year}`}
+                handleClose={() => setSelectedDateRangeFilters(null)}
+              />
+            )
+          ) : (
+            selectedDateRangeFilters?.startDate &&
+            selectedDateRangeFilters.endDate && (
+              // date range pill
+              <ActiveFilterPill
+                label={`${selectedDateRangeFilters.dateField} · ${formatDate(selectedDateRangeFilters.startDate)} - ${formatDate(selectedDateRangeFilters.endDate)} `}
+                handleClose={() => setSelectedDateRangeFilters(null)}
+              />
+            )
+          ))}
       </div>
 
       {/* results */}
