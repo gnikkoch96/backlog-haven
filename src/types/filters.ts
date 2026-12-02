@@ -20,3 +20,8 @@ export type DateRangeSelection = {
   startDate: string | undefined;
   endDate: string | undefined;
 };
+
+export type SelectOption = {
+  label: string;
+  value: string;
+};

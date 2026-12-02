@@ -1,12 +1,13 @@
 import { ChevronDown, type LucideIcon } from "lucide-react";
+import type { SelectOption } from "../../types/filters";
 
 type SelectDropdownProps = {
   icon?: LucideIcon;
   ariaLabel: string;
   defaultLabel: string;
-  options: { label: string; value: string }[];
-  selectedOption: { label: string; value: string } | undefined;
-  onSelectedOption: (option: { label: string; value: string }) => void;
+  options: SelectOption[];
+  selectedOption: SelectOption | undefined;
+  onSelectedOption: (option: SelectOption) => void;
   textAlign?: string;
   disabled?: boolean;
 };

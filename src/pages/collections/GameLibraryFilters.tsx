@@ -7,7 +7,11 @@ import {
   SlidersHorizontal,
   Star,
 } from "lucide-react";
-import type { DateRangeSelection, GameStatusFilter } from "../../types/filters";
+import type {
+  DateRangeSelection,
+  GameStatusFilter,
+  SelectOption,
+} from "../../types/filters";
 import { useState } from "react";
 import SelectDropdown from "./SelectDropdown";
 import DateRangeFilter from "./DateRangeFilter";
@@ -20,46 +24,22 @@ import {
 
 type GameLibraryFiltersProps = {
   gameStatusFilters: GameStatusFilter;
-  selectedSortOption: { label: string; value: string } | undefined;
-  selectedPlatformFilter: { label: string; value: string } | undefined;
+  selectedSortOption: SelectOption | undefined;
+  selectedPlatformFilter: SelectOption | undefined;
   selectedDateRangeFilters: DateRangeSelection | null;
-  selectedDeviceFilter: { label: string; value: string } | undefined;
-  selectedRatingFilter: { label: string; value: string } | undefined;
+  selectedDeviceFilter: SelectOption | undefined;
+  selectedRatingFilter: SelectOption | undefined;
   handleGameStatusFilterChanges: (
     newGameStatusFilters: GameStatusFilter,
   ) => void;
 
-  handlePlatformFilterChange: ({
-    label,
-    value,
-  }: {
-    label: string;
-    value: string;
-  }) => void;
+  handlePlatformFilterChange: ({ label, value }: SelectOption) => void;
 
-  handleDeviceFilterChange: ({
-    label,
-    value,
-  }: {
-    label: string;
-    value: string;
-  }) => void;
+  handleDeviceFilterChange: ({ label, value }: SelectOption) => void;
 
-  handleRatingFilterChange: ({
-    label,
-    value,
-  }: {
-    label: string;
-    value: string;
-  }) => void;
+  handleRatingFilterChange: ({ label, value }: SelectOption) => void;
 
-  handleSortChange: ({
-    label,
-    value,
-  }: {
-    label: string;
-    value: string;
-  }) => void;
+  handleSortChange: ({ label, value }: SelectOption) => void;
 
   handleDateRangeApply: (data: DateRangeSelection) => void;
 };
@@ -111,7 +91,10 @@ export default function GameLibraryFilters({
             const [gameStatus, isGameStatusChecked] = gameStatusFilter;
 
             return (
-              <li key={gameStatus} className="flex gap-1 border border-text-muted/30 bg-background rounded">
+              <li
+                key={gameStatus}
+                className="flex gap-1 border border-text-muted/30 bg-background rounded"
+              >
                 <input
                   type="checkbox"
                   name="gameStatusFilter"

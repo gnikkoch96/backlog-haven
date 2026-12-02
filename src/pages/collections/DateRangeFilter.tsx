@@ -7,7 +7,7 @@ import {
   quickPresetsOptions,
   dateFieldOptions,
 } from "./gameLibraryOptions";
-import type { DateRangeSelection } from "../../types/filters";
+import type { DateRangeSelection, SelectOption } from "../../types/filters";
 
 type DateRangeFilterProps = {
   selectedDateRangeFilters: DateRangeSelection | null;
@@ -87,13 +87,7 @@ export default function DateRangeFilter({
     handleDateRangeClose();
   };
 
-  const handleYearChange = ({
-    label,
-    value,
-  }: {
-    label: string;
-    value: string;
-  }) => {
+  const handleYearChange = ({ label, value }: SelectOption) => {
     setSelectedYearFilter({ label, value });
 
     // reset everything but month
@@ -102,13 +96,7 @@ export default function DateRangeFilter({
     setSelectedEndDate("");
   };
 
-  const handleMonthChange = ({
-    label,
-    value,
-  }: {
-    label: string;
-    value: string;
-  }) => {
+  const handleMonthChange = ({ label, value }: SelectOption) => {
     setSelectedMonthFilter({ label, value });
 
     // reset everything but year
