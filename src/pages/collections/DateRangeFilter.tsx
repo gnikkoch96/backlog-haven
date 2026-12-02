@@ -127,6 +127,15 @@ export default function DateRangeFilter({
     setSelectedMonthFilter(monthFilterOptions.at(0));
   };
 
+  const handleResetDate = () => {
+    setSelectedQuickPreset("All Time");
+    setSelectedYearFilter(yearFilterOptions.at(0));
+    setSelectedMonthFilter(monthFilterOptions.at(0));
+    setSelectedStartDate("");
+    setSelectedEndDate("");
+    setCustomDateRangeError(false);
+  };
+
   return (
     <form
       onSubmit={handleSubmit}
@@ -257,14 +266,7 @@ export default function DateRangeFilter({
         <button
           type="button"
           className="bg-background py-2 px-3 rounded text-text-muted"
-          onClick={() => {
-            setSelectedQuickPreset("All Time");
-            setSelectedYearFilter(yearFilterOptions.at(0));
-            setSelectedMonthFilter(monthFilterOptions.at(0));
-            setSelectedStartDate("");
-            setSelectedEndDate("");
-            setCustomDateRangeError(false);
-          }}
+          onClick={handleResetDate}
         >
           Reset Date
         </button>
