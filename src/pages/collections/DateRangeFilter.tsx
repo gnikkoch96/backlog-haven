@@ -117,6 +117,16 @@ export default function DateRangeFilter({
     setSelectedEndDate("");
   };
 
+  const handleCustomDateChange = (field: "start" | "end", value: string) => {
+    if (field === "start") setSelectedStartDate(value);
+    else setSelectedEndDate(value);
+
+    // reset other fields
+    setSelectedQuickPreset("");
+    setSelectedYearFilter(yearFilterOptions.at(0));
+    setSelectedMonthFilter(monthFilterOptions.at(0));
+  };
+
   return (
     <form
       onSubmit={handleSubmit}
@@ -207,8 +217,6 @@ export default function DateRangeFilter({
         {/* custom range */}
         <div className="flex flex-col gap-2">
           <h3 className="text-sm">Custom Date Range</h3>
-          {/* year filter */}
-          {/* todo make it based on actual user data where we get the actual years stored in the database based on the date field */}
           <div className="grid grid-cols-2 gap-2 ">
             {/* start date */}
             <input
@@ -216,14 +224,9 @@ export default function DateRangeFilter({
               name="Date Range Start"
               id="date-range-start"
               value={selectedStartDate}
-              onChange={(e) => {
-                setSelectedStartDate(e.currentTarget.value);
-
-                // reset other fields
-                setSelectedQuickPreset("");
-                setSelectedYearFilter(yearFilterOptions.at(0));
-                setSelectedMonthFilter(monthFilterOptions.at(0));
-              }}
+              onChange={(e) =>
+                handleCustomDateChange("start", e.currentTarget.value)
+              }
               className="border border-text-muted/30 rounded py-2 px-3 text-xs bg-background focus-within:border-text-primary"
             />
 
@@ -233,14 +236,9 @@ export default function DateRangeFilter({
               name="Date Range End"
               id="date-range-end"
               value={selectedEndDate}
-              onChange={(e) => {
-                setSelectedEndDate(e.currentTarget.value);
-
-                // reset other fields
-                setSelectedQuickPreset("");
-                setSelectedYearFilter(yearFilterOptions.at(0));
-                setSelectedMonthFilter(monthFilterOptions.at(0));
-              }}
+              onChange={(e) =>
+                handleCustomDateChange("end", e.currentTarget.value)
+              }
               className="border border-text-muted/30 rounded py-2 px-3 text-xs bg-background focus-within:border-text-primary"
             />
           </div>
