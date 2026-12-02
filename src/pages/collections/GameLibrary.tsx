@@ -174,6 +174,22 @@ export default function GameLibrary({ games }: GameLibraryProps) {
         selectedDateRangeFilters.year ||
         selectedDateRangeFilters.startDate));
 
+  const dateFilterLabel =
+    selectedDateRangeFilters &&
+    (selectedDateRangeFilters.preset &&
+    selectedDateRangeFilters.preset !== "All Time"
+      ? `${selectedDateRangeFilters.dateField} · ${selectedDateRangeFilters.preset}`
+      : selectedDateRangeFilters.year
+        ? selectedDateRangeFilters.month
+          ? // month year pill
+            `${selectedDateRangeFilters.dateField} · ${selectedDateRangeFilters.month} ${selectedDateRangeFilters.year}`
+          : // year pill
+            `${selectedDateRangeFilters.dateField} · ${selectedDateRangeFilters.year}`
+        : selectedDateRangeFilters?.startDate &&
+          selectedDateRangeFilters.endDate &&
+          // date range pill
+          `${selectedDateRangeFilters.dateField} · ${formatDate(selectedDateRangeFilters.startDate)} - ${formatDate(selectedDateRangeFilters.endDate)} `);
+
   return (
     <section className="section-card">
       <div className="flex justify-between">
@@ -215,7 +231,7 @@ export default function GameLibrary({ games }: GameLibraryProps) {
         handleDateRangeApply={handleDateRangeApply}
       />
 
-      {/* active filter pill */}
+      {/* active filter pills */}
       <div className="flex flex-wrap gap-2">
         {checkedStatuses.length > 0 && (
           <ActiveFilterPill
@@ -226,6 +242,7 @@ export default function GameLibrary({ games }: GameLibraryProps) {
           />
         )}
 
+        {/* platform active filter pill */}
         {selectedPlatformFilter?.value && (
           <ActiveFilterPill
             label={`Platform · ${selectedPlatformFilter?.label}`}
@@ -235,6 +252,7 @@ export default function GameLibrary({ games }: GameLibraryProps) {
           />
         )}
 
+        {/* device active filter pill */}
         {selectedDeviceFilter?.value && (
           <ActiveFilterPill
             label={`Device · ${selectedDeviceFilter?.label}`}
@@ -244,6 +262,7 @@ export default function GameLibrary({ games }: GameLibraryProps) {
           />
         )}
 
+        {/* rating active filter pill */}
         {selectedRatingFilter?.value && (
           <ActiveFilterPill
             label={`Rating ≥ ${selectedRatingFilter.label}`}
@@ -253,38 +272,13 @@ export default function GameLibrary({ games }: GameLibraryProps) {
           />
         )}
 
-        {selectedDateRangeFilters &&
-          (selectedDateRangeFilters.preset &&
-          selectedDateRangeFilters.preset !== "All Time" ? (
-            // preset pill
-            <ActiveFilterPill
-              label={`${selectedDateRangeFilters.dateField} · ${selectedDateRangeFilters.preset}`}
-              handleClose={() => setSelectedDateRangeFilters(null)}
-            />
-          ) : selectedDateRangeFilters.year ? (
-            selectedDateRangeFilters.month ? (
-              // month year pill
-              <ActiveFilterPill
-                label={`${selectedDateRangeFilters.dateField} · ${selectedDateRangeFilters.month} ${selectedDateRangeFilters.year}`}
-                handleClose={() => setSelectedDateRangeFilters(null)}
-              />
-            ) : (
-              // year pill
-              <ActiveFilterPill
-                label={`${selectedDateRangeFilters.dateField} · ${selectedDateRangeFilters.year}`}
-                handleClose={() => setSelectedDateRangeFilters(null)}
-              />
-            )
-          ) : (
-            selectedDateRangeFilters?.startDate &&
-            selectedDateRangeFilters.endDate && (
-              // date range pill
-              <ActiveFilterPill
-                label={`${selectedDateRangeFilters.dateField} · ${formatDate(selectedDateRangeFilters.startDate)} - ${formatDate(selectedDateRangeFilters.endDate)} `}
-                handleClose={() => setSelectedDateRangeFilters(null)}
-              />
-            )
-          ))}
+        {/* date range active filter pills */}
+        {dateFilterLabel && (
+          <ActiveFilterPill
+            label={dateFilterLabel}
+            handleClose={() => setSelectedDateRangeFilters(null)}
+          />
+        )}
 
         {/* clear all filter button */}
         {hasActiveFilters && (
