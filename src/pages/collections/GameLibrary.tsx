@@ -33,6 +33,83 @@ const formatDate = (date: string) => {
   }).format(new Date(date));
 };
 
+const dateRangeFilter = (
+  game: (typeof gameData)[0],
+  selectedDateRangeFilters: DateRangeSelection | null,
+) => {
+  if (
+    selectedDateRangeFilters === null ||
+    selectedDateRangeFilters?.preset === "All Time"
+  )
+    return true;
+
+  const currentDate = new Date();
+  let gameDate;
+
+  if (selectedDateRangeFilters?.dateField === "Date Added") {
+    gameDate = new Date(game.dateAdded);
+  } else if (selectedDateRangeFilters?.dateField === "Date Started") {
+    if (game.dateStarted === null) return false;
+    gameDate = new Date(game.dateStarted);
+  } else {
+    if (game.dateFinished === null) return false;
+    gameDate = new Date(game.dateFinished);
+  }
+
+  // check for quick preset
+  if (selectedDateRangeFilters.preset) {
+    switch (selectedDateRangeFilters.preset) {
+      case "This Month":
+        return (
+          currentDate.getUTCFullYear() === gameDate.getUTCFullYear() &&
+          currentDate.getUTCMonth() === gameDate.getUTCMonth()
+        );
+      case "Last Month":
+        // handles edge case where we are in january and the year count changes for last month
+        const lastMonth = new Date(
+          Date.UTC(
+            currentDate.getUTCFullYear(),
+            currentDate.getUTCMonth() - 1,
+            1,
+          ),
+        );
+        return (
+          lastMonth.getUTCFullYear() === gameDate.getUTCFullYear() &&
+          lastMonth.getUTCMonth() === gameDate.getUTCMonth()
+        );
+      case "This Year":
+        return currentDate.getUTCFullYear() === gameDate.getUTCFullYear();
+      case "Last Year":
+        return currentDate.getUTCFullYear() - 1 === gameDate.getUTCFullYear();
+    }
+  } else if (
+    // check for year and/or month
+    selectedDateRangeFilters.year &&
+    selectedDateRangeFilters.year !== ""
+  ) {
+    if (
+      selectedDateRangeFilters.month &&
+      selectedDateRangeFilters.month !== ""
+    ) {
+      // year and month
+      return (
+        String(gameDate.getUTCFullYear()) === selectedDateRangeFilters.year &&
+        monthFilterOptions.at(gameDate.getUTCMonth() + 1)?.value ===
+          selectedDateRangeFilters.month
+      );
+    }
+
+    // year only
+    return String(gameDate.getUTCFullYear()) === selectedDateRangeFilters.year;
+  } else {
+    // custom range
+    const startDate = new Date(selectedDateRangeFilters.startDate!);
+    const endDate = new Date(selectedDateRangeFilters.endDate!);
+
+    return startDate <= gameDate && gameDate <= endDate;
+  }
+};
+
 export default function GameLibrary({ games }: GameLibraryProps) {
   const [gameStatusFilters, setGameStatusFilters] =
     useState(initialFilterOptions);
@@ -56,83 +133,7 @@ export default function GameLibrary({ games }: GameLibraryProps) {
     setSelectedDateRangeFilters(data);
   };
 
-  const dateRangeFilter = (game: (typeof gameData)[0]): boolean => {
-    if (
-      selectedDateRangeFilters === null ||
-      selectedDateRangeFilters?.preset === "All Time"
-    )
-      return true;
-
-    const currentDate = new Date();
-    let gameDate;
-
-    if (selectedDateRangeFilters?.dateField === "Date Added") {
-      gameDate = new Date(game.dateAdded);
-    } else if (selectedDateRangeFilters?.dateField === "Date Started") {
-      if (game.dateStarted === null) return false;
-      gameDate = new Date(game.dateStarted);
-    } else {
-      if (game.dateFinished === null) return false;
-      gameDate = new Date(game.dateFinished);
-    }
-
-    // check for quick preset
-    if (selectedDateRangeFilters.preset) {
-      switch (selectedDateRangeFilters.preset) {
-        case "This Month":
-          return (
-            currentDate.getUTCFullYear() === gameDate.getUTCFullYear() &&
-            currentDate.getUTCMonth() === gameDate.getUTCMonth()
-          );
-        case "Last Month":
-          // handles edge case where we are in january and the year count changes for last month
-          const lastMonth = new Date(
-            Date.UTC(
-              currentDate.getUTCFullYear(),
-              currentDate.getUTCMonth() - 1,
-              1,
-            ),
-          );
-          return (
-            lastMonth.getUTCFullYear() === gameDate.getUTCFullYear() &&
-            lastMonth.getUTCMonth() === gameDate.getUTCMonth()
-          );
-        case "This Year":
-          return currentDate.getUTCFullYear() === gameDate.getUTCFullYear();
-        case "Last Year":
-          return currentDate.getUTCFullYear() - 1 === gameDate.getUTCFullYear();
-      }
-    } else if (
-      // check for year and/or month
-      selectedDateRangeFilters.year &&
-      selectedDateRangeFilters.year !== ""
-    ) {
-      if (
-        selectedDateRangeFilters.month &&
-        selectedDateRangeFilters.month !== ""
-      ) {
-        // year and month
-        return (
-          String(gameDate.getUTCFullYear()) === selectedDateRangeFilters.year &&
-          monthFilterOptions.at(gameDate.getUTCMonth() + 1)?.value ===
-            selectedDateRangeFilters.month
-        );
-      }
-
-      // year only
-      return (
-        String(gameDate.getUTCFullYear()) === selectedDateRangeFilters.year
-      );
-    } else {
-      // custom range
-      const startDate = new Date(selectedDateRangeFilters.startDate!);
-      const endDate = new Date(selectedDateRangeFilters.endDate!);
-
-      return startDate <= gameDate && gameDate <= endDate;
-    }
-  };
-
-  // status[0] - game status, status[1] - isChecked value
+  // status[0] = game status, status[1] = is checked
   const checkedStatuses = Object.entries(gameStatusFilters)
     .filter((status) => status[1] === true)
     .map((status) => status[0]);
@@ -156,7 +157,7 @@ export default function GameLibrary({ games }: GameLibraryProps) {
 
     return (
       matchesStatus &&
-      dateRangeFilter(game) &&
+      dateRangeFilter(game, selectedDateRangeFilters) &&
       matchesDevice &&
       matchesPlatform &&
       matchesRating
