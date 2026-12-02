@@ -1,4 +1,4 @@
-import { LibraryBig, Search } from "lucide-react";
+import { LibraryBig, Search, X } from "lucide-react";
 import { gameData } from "../../mocks/gameData";
 import GameLibraryFilters from "./GameLibraryFilters";
 import { useState } from "react";
@@ -160,6 +160,17 @@ export default function GameLibrary({ games }: GameLibraryProps) {
     );
   });
 
+  const hasActiveFilters =
+    checkedStatuses.length > 0 ||
+    selectedPlatformFilter?.value ||
+    selectedDeviceFilter?.value ||
+    selectedRatingFilter?.value ||
+    (selectedDateRangeFilters &&
+      ((selectedDateRangeFilters.preset !== "All Time" &&
+        selectedDateRangeFilters.preset) ||
+        selectedDateRangeFilters.year ||
+        selectedDateRangeFilters.startDate));
+
   return (
     <section className="section-card">
       <div className="flex justify-between">
@@ -210,6 +221,15 @@ export default function GameLibrary({ games }: GameLibraryProps) {
 
       {/* active filter pill */}
       <div className="flex flex-wrap gap-2">
+        {checkedStatuses.length > 0 && (
+          <ActiveFilterPill
+            label={`Status · ${checkedStatuses.join(", ")}`}
+            handleClose={() => {
+              setGameStatusFilters(initialFilterOptions);
+            }}
+          />
+        )}
+
         {selectedPlatformFilter?.value && (
           <ActiveFilterPill
             label={`Platform · ${selectedPlatformFilter?.label}`}
@@ -269,6 +289,23 @@ export default function GameLibrary({ games }: GameLibraryProps) {
               />
             )
           ))}
+
+        {/* clear all filter button */}
+        {hasActiveFilters && (
+          <button
+            type="button"
+            className="inline-flex items-center w-fit gap-1 text-xs font-semibold px-2 py-1 rounded text-backlog border border-text-muted/30"
+            onClick={() => {
+              setGameStatusFilters(initialFilterOptions);
+              setSelectedPlatformFilter(platformFilterOptions.at(0));
+              setSelectedDeviceFilter(deviceFilterOptions.at(0));
+              setSelectedRatingFilter(ratingFilterOptions.at(0));
+              setSelectedDateRangeFilters(null);
+            }}
+          >
+            Clear All <X className="size-3" />
+          </button>
+        )}
       </div>
 
       {/* results */}
