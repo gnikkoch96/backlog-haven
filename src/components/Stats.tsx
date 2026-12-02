@@ -11,6 +11,10 @@ function getValueTextColorByLabel(label: string): string {
     return "text-completed";
   } else if (label === "Abandoned") {
     return "text-abandoned";
+  }else if(label === "Backlog"){
+    return "text-backlog"
+  }else if(label === "Currently Playing"){
+    return "text-playing"
   }
   return "text-white";
 }

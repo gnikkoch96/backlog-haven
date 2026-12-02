@@ -19,17 +19,18 @@
   --color-text-muted: #a5b4c8;
 
   /* Status */
-  --color-completed: #34d399;   
+  --color-completed: #34d399;
   --color-playing: #3b82f6;
   --color-backlog: #f87171;
   --color-abandoned: #fbbf24;
   --color-rating: #facc15;
 }
 
-input{
+/* makes the calendar icon in custom date range white */
+input {
   color-scheme: dark;
 }
 
 @utility section-card {
-  @apply flex flex-col gap-3 border border-text-muted/30 rounded-xl bg-surface p-3
+  @apply flex flex-col gap-3 border border-text-muted/30 rounded-xl bg-surface p-3;
 }
