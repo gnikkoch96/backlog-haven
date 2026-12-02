@@ -238,7 +238,8 @@ export default function GameLibrary({ games }: GameLibraryProps) {
         )}
 
         {selectedDateRangeFilters &&
-          (selectedDateRangeFilters.preset ? (
+          (selectedDateRangeFilters.preset &&
+          selectedDateRangeFilters.preset !== "All Time" ? (
             // preset pill
             <ActiveFilterPill
               label={`${selectedDateRangeFilters.dateField} · ${selectedDateRangeFilters.preset}`}
