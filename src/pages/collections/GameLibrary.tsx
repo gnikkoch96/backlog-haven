@@ -57,7 +57,11 @@ export default function GameLibrary({ games }: GameLibraryProps) {
   };
 
   const dateRangeFilter = (game: (typeof gameData)[0]): boolean => {
-    if (selectedDateRangeFilters === null) return true;
+    if (
+      selectedDateRangeFilters === null ||
+      selectedDateRangeFilters?.preset === "All Time"
+    )
+      return true;
 
     const currentDate = new Date();
     let gameDate;
@@ -75,8 +79,6 @@ export default function GameLibrary({ games }: GameLibraryProps) {
     // check for quick preset
     if (selectedDateRangeFilters.preset) {
       switch (selectedDateRangeFilters.preset) {
-        case "All Time":
-          return true;
         case "This Month":
           return (
             currentDate.getUTCFullYear() === gameDate.getUTCFullYear() &&
