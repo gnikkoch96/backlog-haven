@@ -104,7 +104,7 @@ const dateRangeFilter = (
 };
 
 export default function GameLibrary({ games }: GameLibraryProps) {
-  const [searchQuery, setSearchQuery] = useState<string>();
+  const [searchQuery, setSearchQuery] = useState("");
 
   const [gameStatusFilters, setGameStatusFilters] =
     useState(initialFilterOptions);
