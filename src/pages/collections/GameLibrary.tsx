@@ -104,6 +104,8 @@ const dateRangeFilter = (
 };
 
 export default function GameLibrary({ games }: GameLibraryProps) {
+  const [searchQuery, setSearchQuery] = useState<string>();
+
   const [gameStatusFilters, setGameStatusFilters] =
     useState(initialFilterOptions);
 
@@ -136,6 +138,7 @@ export default function GameLibrary({ games }: GameLibraryProps) {
     selectedPlatformFilter?.value ||
     selectedDeviceFilter?.value ||
     selectedRatingFilter?.value ||
+    searchQuery || 
     (selectedDateRangeFilters &&
       ((selectedDateRangeFilters.preset !== "All Time" &&
         selectedDateRangeFilters.preset) ||
@@ -175,14 +178,18 @@ export default function GameLibrary({ games }: GameLibraryProps) {
       !selectedRatingFilter?.value ||
       (game.rating && game.rating >= Number(selectedRatingFilter.value));
 
+    const matchesSearch = !searchQuery || game.title.includes(searchQuery);
+
     return (
       matchesStatus &&
       dateRangeFilter(game, selectedDateRangeFilters) &&
       matchesDevice &&
       matchesPlatform &&
-      matchesRating
+      matchesRating &&
+      matchesSearch
     );
   });
+
   return (
     <section className="section-card">
       <div className="flex justify-between">
@@ -197,14 +204,25 @@ export default function GameLibrary({ games }: GameLibraryProps) {
 
         {/* search bar (filters in real time) */}
         <div className="relative">
-          <Search className="absolute top-1/4 left-1 text-text-muted size-4" />
+          <Search className="absolute top-1/2 -translate-y-1/2 left-1.5 text-text-muted size-3.5" />
           <input
             type="text"
             name="game-search"
             id="game-search"
-            placeholder="Search Games..."
-            className="w-32 rounded-md bg-background border border-text-muted/30 text-text-primary text-xs py-2 pl-6 pr-2"
+            placeholder="Search Game..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.currentTarget.value)}
+            className={`w-32 rounded-md bg-background border border-text-muted/30 text-text-primary text-xs py-2 pl-6 ${searchQuery ? "pr-5" : "pr-2"}`}
           />
+          {searchQuery && (
+            <button
+              type="button"
+              className="absolute right-2 text-text-primary top-1/2 -translate-y-1/2"
+              onClick={() => setSearchQuery("")}
+            >
+              <X className="size-3 stroke-5" />
+            </button>
+          )}
         </div>
       </div>
 
@@ -226,6 +244,15 @@ export default function GameLibrary({ games }: GameLibraryProps) {
 
       {/* active filter pills */}
       <div className="flex flex-wrap gap-2">
+        {/* search */}
+        {searchQuery && (
+          <ActiveFilterPill
+            label={`Search "${searchQuery}"`}
+            handleClose={() => setSearchQuery("")}
+          />
+        )}
+
+        {/* game statuses */}
         {checkedStatuses.length > 0 && (
           <ActiveFilterPill
             label={`Status · ${checkedStatuses.join(", ")}`}
@@ -235,7 +262,7 @@ export default function GameLibrary({ games }: GameLibraryProps) {
           />
         )}
 
-        {/* platform active filter pill */}
+        {/* platform */}
         {selectedPlatformFilter?.value && (
           <ActiveFilterPill
             label={`Platform · ${selectedPlatformFilter?.label}`}
@@ -245,7 +272,7 @@ export default function GameLibrary({ games }: GameLibraryProps) {
           />
         )}
 
-        {/* device active filter pill */}
+        {/* device  */}
         {selectedDeviceFilter?.value && (
           <ActiveFilterPill
             label={`Device · ${selectedDeviceFilter?.label}`}
@@ -255,7 +282,7 @@ export default function GameLibrary({ games }: GameLibraryProps) {
           />
         )}
 
-        {/* rating active filter pill */}
+        {/* rating  */}
         {selectedRatingFilter?.value && (
           <ActiveFilterPill
             label={`Rating ≥ ${selectedRatingFilter.label}`}
@@ -265,7 +292,7 @@ export default function GameLibrary({ games }: GameLibraryProps) {
           />
         )}
 
-        {/* date range active filter pills */}
+        {/* date range  */}
         {dateFilterLabel && (
           <ActiveFilterPill
             label={dateFilterLabel}
