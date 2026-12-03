@@ -21,6 +21,7 @@ import {
   deviceFilterOptions,
   ratingFilterOptions,
 } from "./gameLibraryOptions";
+import { getStatusBgColor } from "./gameStatusStyles";
 
 type GameLibraryFiltersProps = {
   gameStatusFilters: GameStatusFilter;
@@ -42,23 +43,6 @@ type GameLibraryFiltersProps = {
   handleSortChange: ({ label, value }: SelectOption) => void;
 
   handleDateRangeApply: (data: DateRangeSelection) => void;
-};
-
-const selectDotColor = (gameStatus: string) => {
-  switch (gameStatus) {
-    case "Currently Playing":
-      return "bg-playing";
-      break;
-    case "Completed":
-      return "bg-completed";
-      break;
-    case "Abandoned":
-      return "bg-abandoned";
-      break;
-    default:
-      return "bg-backlog";
-      break;
-  }
 };
 
 export default function GameLibraryFilters({
@@ -113,7 +97,7 @@ export default function GameLibraryFilters({
                   className={`relative py-1 pl-5 pr-2 text-sm ${isGameStatusChecked ? "bg-accent/30 text-text-primary rounded" : "bg-none"}`}
                 >
                   <span
-                    className={`absolute size-1.5 left-2 top-1/2 -translate-y-1/2 shrink-0 rounded-full ${selectDotColor(gameStatus)}`}
+                    className={`absolute size-1.5 left-2 top-1/2 -translate-y-1/2 shrink-0 rounded-full ${getStatusBgColor(gameStatus).dot}`}
                   />
                   {gameStatus}
                 </label>

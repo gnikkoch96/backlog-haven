@@ -12,6 +12,8 @@ import {
 
 import type { DateRangeSelection } from "../../types/filters";
 import ActiveFilterPill from "./ActiveFilterPill";
+import GameLibraryResults from "./GameLibraryResults";
+import { formatDate } from "./formatDate";
 
 type GameLibraryProps = {
   games: typeof gameData;
@@ -22,15 +24,6 @@ const initialFilterOptions = {
   Completed: false,
   Backlog: false,
   Abandoned: false,
-};
-
-const formatDate = (date: string) => {
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(date));
 };
 
 const dateRangeFilter = (
@@ -138,32 +131,6 @@ export default function GameLibrary({ games }: GameLibraryProps) {
     .filter((status) => status[1] === true)
     .map((status) => status[0]);
 
-  const filteredGames = games.filter((game) => {
-    // note for each matches the first check is a bypass check if the filter is not used
-    const matchesStatus =
-      checkedStatuses.length === 0 || checkedStatuses.includes(game.status);
-
-    const matchesPlatform =
-      !selectedPlatformFilter?.value ||
-      game.platform === selectedPlatformFilter?.value;
-
-    const matchesDevice =
-      !selectedDeviceFilter?.value ||
-      game.device === selectedDeviceFilter.value;
-
-    const matchesRating =
-      !selectedRatingFilter?.value ||
-      (game.rating && game.rating >= Number(selectedRatingFilter.value));
-
-    return (
-      matchesStatus &&
-      dateRangeFilter(game, selectedDateRangeFilters) &&
-      matchesDevice &&
-      matchesPlatform &&
-      matchesRating
-    );
-  });
-
   const hasActiveFilters =
     checkedStatuses.length > 0 ||
     selectedPlatformFilter?.value ||
@@ -191,6 +158,31 @@ export default function GameLibrary({ games }: GameLibraryProps) {
           // date range pill
           `${selectedDateRangeFilters.dateField} · ${formatDate(selectedDateRangeFilters.startDate)} - ${formatDate(selectedDateRangeFilters.endDate)} `);
 
+  const filteredGames = games.filter((game) => {
+    // note for each matches the first check is a bypass check if the filter is not used
+    const matchesStatus =
+      checkedStatuses.length === 0 || checkedStatuses.includes(game.status);
+
+    const matchesPlatform =
+      !selectedPlatformFilter?.value ||
+      game.platform === selectedPlatformFilter?.value;
+
+    const matchesDevice =
+      !selectedDeviceFilter?.value ||
+      game.device === selectedDeviceFilter.value;
+
+    const matchesRating =
+      !selectedRatingFilter?.value ||
+      (game.rating && game.rating >= Number(selectedRatingFilter.value));
+
+    return (
+      matchesStatus &&
+      dateRangeFilter(game, selectedDateRangeFilters) &&
+      matchesDevice &&
+      matchesPlatform &&
+      matchesRating
+    );
+  });
   return (
     <section className="section-card">
       <div className="flex justify-between">
@@ -300,6 +292,7 @@ export default function GameLibrary({ games }: GameLibraryProps) {
       </div>
 
       {/* results */}
+      <GameLibraryResults filteredGames={filteredGames} />
     </section>
   );
 }
