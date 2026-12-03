@@ -124,10 +124,6 @@ export default function GameLibrary({ games }: GameLibraryProps) {
   const [selectedDateRangeFilters, setSelectedDateRangeFilters] =
     useState<DateRangeSelection | null>(null);
 
-  const handleDateRangeApply = (data: DateRangeSelection) => {
-    setSelectedDateRangeFilters(data);
-  };
-
   // status[0] = game status, status[1] = is checked
   const checkedStatuses = Object.entries(gameStatusFilters)
     .filter((status) => status[1] === true)
@@ -138,7 +134,7 @@ export default function GameLibrary({ games }: GameLibraryProps) {
     selectedPlatformFilter?.value ||
     selectedDeviceFilter?.value ||
     selectedRatingFilter?.value ||
-    searchQuery || 
+    searchQuery ||
     (selectedDateRangeFilters &&
       ((selectedDateRangeFilters.preset !== "All Time" &&
         selectedDateRangeFilters.preset) ||
@@ -189,6 +185,19 @@ export default function GameLibrary({ games }: GameLibraryProps) {
       matchesSearch
     );
   });
+
+  const handleDateRangeApply = (data: DateRangeSelection) => {
+    setSelectedDateRangeFilters(data);
+  };
+
+  const handleClearFilters = () => {
+    setGameStatusFilters(initialFilterOptions);
+    setSelectedPlatformFilter(platformFilterOptions.at(0));
+    setSelectedDeviceFilter(deviceFilterOptions.at(0));
+    setSelectedRatingFilter(ratingFilterOptions.at(0));
+    setSelectedDateRangeFilters(null);
+    setSearchQuery("");
+  };
 
   return (
     <section className="section-card">
@@ -305,13 +314,7 @@ export default function GameLibrary({ games }: GameLibraryProps) {
           <button
             type="button"
             className="inline-flex items-center w-fit gap-1 text-xs font-semibold px-2 py-1 rounded text-backlog border border-text-muted/30"
-            onClick={() => {
-              setGameStatusFilters(initialFilterOptions);
-              setSelectedPlatformFilter(platformFilterOptions.at(0));
-              setSelectedDeviceFilter(deviceFilterOptions.at(0));
-              setSelectedRatingFilter(ratingFilterOptions.at(0));
-              setSelectedDateRangeFilters(null);
-            }}
+            onClick={handleClearFilters}
           >
             Clear All <X className="size-3" />
           </button>
@@ -319,7 +322,10 @@ export default function GameLibrary({ games }: GameLibraryProps) {
       </div>
 
       {/* results */}
-      <GameLibraryResults filteredGames={filteredGames} />
+      <GameLibraryResults
+        filteredGames={filteredGames}
+        handleClearFilters={handleClearFilters}
+      />
     </section>
   );
 }
