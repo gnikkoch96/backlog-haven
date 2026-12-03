@@ -157,35 +157,6 @@ export default function GameLibrary({ games }: GameLibraryProps) {
           // date range pill
           `${selectedDateRangeFilters.dateField} · ${formatDate(selectedDateRangeFilters.startDate)} - ${formatDate(selectedDateRangeFilters.endDate)} `);
 
-  const filteredGames = games.filter((game) => {
-    // note for each matches the first check is a bypass check if the filter is not used
-    const matchesStatus =
-      checkedStatuses.length === 0 || checkedStatuses.includes(game.status);
-
-    const matchesPlatform =
-      !selectedPlatformFilter?.value ||
-      game.platform === selectedPlatformFilter?.value;
-
-    const matchesDevice =
-      !selectedDeviceFilter?.value ||
-      game.device === selectedDeviceFilter.value;
-
-    const matchesRating =
-      !selectedRatingFilter?.value ||
-      (game.rating && game.rating >= Number(selectedRatingFilter.value));
-
-    const matchesSearch = !searchQuery || game.title.includes(searchQuery);
-
-    return (
-      matchesStatus &&
-      dateRangeFilter(game, selectedDateRangeFilters) &&
-      matchesDevice &&
-      matchesPlatform &&
-      matchesRating &&
-      matchesSearch
-    );
-  });
-
   const handleDateRangeApply = (data: DateRangeSelection) => {
     setSelectedDateRangeFilters(data);
   };
@@ -198,6 +169,138 @@ export default function GameLibrary({ games }: GameLibraryProps) {
     setSelectedDateRangeFilters(null);
     setSearchQuery("");
   };
+
+  const handleSort = (
+    gameA: (typeof gameData)[0],
+    gameB: (typeof gameData)[0],
+  ): number => {
+    switch (selectedSortOption?.value) {
+      case "date-add-desc":
+        return (
+          new Date(gameB.dateAdded).getTime() -
+          new Date(gameA.dateAdded).getTime()
+        );
+      case "date-add-asc":
+        return (
+          new Date(gameA.dateAdded).getTime() -
+          new Date(gameB.dateAdded).getTime()
+        );
+      case "date-start-desc":
+        if (gameA.dateStarted && gameB.dateStarted) {
+          return (
+            new Date(gameB.dateStarted).getTime() -
+            new Date(gameA.dateStarted).getTime()
+          );
+        } else if (gameA.dateStarted && !gameB.dateStarted) {
+          return -1;
+        } else if (gameB.dateStarted && !gameA.dateStarted) {
+          return 1;
+        } else {
+          // both games have no date started so sort by title
+          return gameA.title.localeCompare(gameB.title);
+        }
+      case "date-start-asc":
+        if (gameA.dateStarted && gameB.dateStarted) {
+          return (
+            new Date(gameA.dateStarted).getTime() -
+            new Date(gameB.dateStarted).getTime()
+          );
+        } else if (gameA.dateStarted && !gameB.dateStarted) {
+          return -1;
+        } else if (gameB.dateStarted && !gameA.dateStarted) {
+          return 1;
+        } else {
+          // both games have no date started so sort by title
+          return gameA.title.localeCompare(gameB.title);
+        }
+      case "date-finish-desc":
+        if (gameA.dateFinished && gameB.dateFinished) {
+          return (
+            new Date(gameB.dateFinished).getTime() -
+            new Date(gameA.dateFinished).getTime()
+          );
+        } else if (gameA.dateFinished && !gameB.dateFinished) {
+          return -1;
+        } else if (gameB.dateFinished && !gameA.dateFinished) {
+          return 1;
+        } else {
+          // both games have no date started so sort by title
+          return gameA.title.localeCompare(gameB.title);
+        }
+      case "date-finish-asc":
+        if (gameA.dateFinished && gameB.dateFinished) {
+          return (
+            new Date(gameA.dateFinished).getTime() -
+            new Date(gameB.dateFinished).getTime()
+          );
+        } else if (gameA.dateFinished && !gameB.dateFinished) {
+          return -1;
+        } else if (gameB.dateFinished && !gameA.dateFinished) {
+          return 1;
+        } else {
+          // both games have no date started so sort by title
+          return gameA.title.localeCompare(gameB.title);
+        }
+      case "rating-desc":
+        if (gameA.rating && gameB.rating) {
+          return gameB.rating - gameA.rating;
+        } else if (gameA.rating && !gameB.rating) {
+          return -1;
+        } else if (gameB.rating && !gameA.rating) {
+          return 1;
+        } else {
+          // both games have no date started so sort by title
+          return gameA.title.localeCompare(gameB.title);
+        }
+      case "rating-asc":
+        if (gameA.rating && gameB.rating) {
+          return gameA.rating - gameB.rating;
+        } else if (gameA.rating && !gameB.rating) {
+          return -1;
+        } else if (gameB.rating && !gameA.rating) {
+          return 1;
+        } else {
+          // both games have no date started so sort by title
+          return gameA.title.localeCompare(gameB.title);
+        }
+      case "title-asc":
+        return gameA.title.localeCompare(gameB.title);
+      case "title-desc":
+        return gameB.title.localeCompare(gameA.title);
+    }
+    return 0;
+  };
+
+  const filteredGames = games
+    .filter((game) => {
+      // note for each matches the first check is a bypass check if the filter is not used
+      const matchesStatus =
+        checkedStatuses.length === 0 || checkedStatuses.includes(game.status);
+
+      const matchesPlatform =
+        !selectedPlatformFilter?.value ||
+        game.platform === selectedPlatformFilter?.value;
+
+      const matchesDevice =
+        !selectedDeviceFilter?.value ||
+        game.device === selectedDeviceFilter.value;
+
+      const matchesRating =
+        !selectedRatingFilter?.value ||
+        (game.rating && game.rating >= Number(selectedRatingFilter.value));
+
+      const matchesSearch = !searchQuery || game.title.includes(searchQuery);
+
+      return (
+        matchesStatus &&
+        dateRangeFilter(game, selectedDateRangeFilters) &&
+        matchesDevice &&
+        matchesPlatform &&
+        matchesRating &&
+        matchesSearch
+      );
+    })
+    .sort((a, b) => handleSort(a, b));
 
   return (
     <section className="section-card">
