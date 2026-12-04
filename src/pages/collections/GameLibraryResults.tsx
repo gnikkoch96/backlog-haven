@@ -56,9 +56,8 @@ export default function GameLibraryResults({
                 </div>
 
                 {/* status */}
-                {/* todo create a bg detector based on game status for the dot color and bg*/}
                 <span
-                  className={`relative w-fit text-xs border ${getStatusBgColor(game.status).border} rounded pl-5 pr-2 ${getStatusBgColor(game.status).label}`}
+                  className={`relative w-fit text-xs font-semibold border ${getStatusBgColor(game.status).border} rounded pl-5 pr-2 ${getStatusBgColor(game.status).label} ${getStatusBgColor(game.status).text}`}
                 >
                   <span
                     className={`absolute size-1.5 left-2 top-1/2 -translate-y-1/2 shrink-0 rounded-full ${getStatusBgColor(game.status).dot} `}
