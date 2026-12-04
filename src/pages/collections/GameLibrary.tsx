@@ -487,7 +487,10 @@ export default function GameLibrary({ games }: GameLibraryProps) {
                   key={pageIndex}
                   type="button"
                   className={`border border-text-muted/30 size-7 rounded font-bold ${currentPage === pageIndex ? "bg-accent/30" : "bg-card"}`}
-                  onClick={() => setCurrentPage(pageIndex)}
+                  onClick={() => {
+                    setCurrentPage(pageIndex);
+                    resultsStartRef.current?.scrollIntoView();
+                  }}
                 >
                   {pageIndex + 1}
                 </button>
