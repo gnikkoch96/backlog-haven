@@ -1,7 +1,7 @@
 import { ChevronLeft, ChevronRight, LibraryBig, Search, X } from "lucide-react";
 import { gameData } from "../../mocks/gameData";
 import GameLibraryFilters from "./GameLibraryFilters";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   sortOptions,
   platformFilterOptions,
@@ -130,6 +130,17 @@ export default function GameLibrary({ games }: GameLibraryProps) {
 
   const resultsStartRef = useRef<HTMLDivElement>(null);
 
+  useEffect(() => {
+    setCurrentPage(0);
+  }, [
+    searchQuery,
+    gameStatusFilters,
+    selectedPlatformFilter,
+    selectedDeviceFilter,
+    selectedRatingFilter,
+    selectedDateRangeFilters,
+  ]);
+
   // status[0] = game status, status[1] = is checked
   const checkedStatuses = Object.entries(gameStatusFilters)
     .filter((status) => status[1] === true)
@@ -163,11 +174,6 @@ export default function GameLibrary({ games }: GameLibraryProps) {
           // date range pill
           `${selectedDateRangeFilters.dateField} · ${formatDate(selectedDateRangeFilters.startDate)} - ${formatDate(selectedDateRangeFilters.endDate)} `);
 
-  const handleDateRangeApply = (data: DateRangeSelection) => {
-    setSelectedDateRangeFilters(data);
-    setCurrentPage(0);
-  };
-
   const handleClearFilters = () => {
     setGameStatusFilters(initialFilterOptions);
     setSelectedPlatformFilter(platformFilterOptions.at(0));
@@ -175,7 +181,6 @@ export default function GameLibrary({ games }: GameLibraryProps) {
     setSelectedRatingFilter(ratingFilterOptions.at(0));
     setSelectedDateRangeFilters(null);
     setSearchQuery("");
-    setCurrentPage(0);
   };
 
   const handleSort = (
@@ -281,7 +286,6 @@ export default function GameLibrary({ games }: GameLibraryProps) {
 
   const handleClearSearch = () => {
     setSearchQuery("");
-    setCurrentPage(0);
   };
 
   const filteredGames = games
@@ -343,10 +347,7 @@ export default function GameLibrary({ games }: GameLibraryProps) {
             id="game-search"
             placeholder="Search Game..."
             value={searchQuery}
-            onChange={(e) => {
-              setSearchQuery(e.currentTarget.value);
-              setCurrentPage(0);
-            }}
+            onChange={(e) => setSearchQuery(e.currentTarget.value)}
             className={`w-32 rounded-md bg-background border border-text-muted/30 text-text-primary text-xs py-2 pl-6 ${searchQuery ? "pr-5" : "pr-2"}`}
           />
           {searchQuery && (
@@ -369,24 +370,12 @@ export default function GameLibrary({ games }: GameLibraryProps) {
         selectedPlatformFilter={selectedPlatformFilter}
         selectedRatingFilter={selectedRatingFilter}
         selectedDateRangeFilters={selectedDateRangeFilters}
-        handleDeviceFilterChange={(option) => {
-          setSelectedDeviceFilter(option);
-          setCurrentPage(0);
-        }}
-        handlePlatformFilterChange={(option) => {
-          setSelectedPlatformFilter(option);
-          setCurrentPage(0);
-        }}
-        handleRatingFilterChange={(option) => {
-          setSelectedRatingFilter(option);
-          setCurrentPage(0);
-        }}
+        handleDeviceFilterChange={setSelectedDeviceFilter}
+        handlePlatformFilterChange={setSelectedPlatformFilter}
+        handleRatingFilterChange={setSelectedRatingFilter}
         handleSortChange={setSelectedSortOption}
-        handleDateRangeApply={handleDateRangeApply}
-        handleGameStatusFilterChanges={(option) => {
-          setGameStatusFilters(option);
-          setCurrentPage(0);
-        }}
+        handleDateRangeApply={setSelectedDateRangeFilters}
+        handleGameStatusFilterChanges={setGameStatusFilters}
       />
 
       {/* active filter pills */}
@@ -404,7 +393,6 @@ export default function GameLibrary({ games }: GameLibraryProps) {
             label={`Status · ${checkedStatuses.join(", ")}`}
             handleClose={() => {
               setGameStatusFilters(initialFilterOptions);
-              setCurrentPage(0);
             }}
           />
         )}
@@ -414,7 +402,6 @@ export default function GameLibrary({ games }: GameLibraryProps) {
             label={`Platform · ${selectedPlatformFilter?.label}`}
             handleClose={() => {
               setSelectedPlatformFilter(platformFilterOptions.at(0));
-              setCurrentPage(0);
             }}
           />
         )}
@@ -424,7 +411,6 @@ export default function GameLibrary({ games }: GameLibraryProps) {
             label={`Device · ${selectedDeviceFilter?.label}`}
             handleClose={() => {
               setSelectedDeviceFilter(deviceFilterOptions.at(0));
-              setCurrentPage(0);
             }}
           />
         )}
@@ -434,7 +420,6 @@ export default function GameLibrary({ games }: GameLibraryProps) {
             label={`Rating ≥ ${selectedRatingFilter.label}`}
             handleClose={() => {
               setSelectedRatingFilter(ratingFilterOptions.at(0));
-              setCurrentPage(0);
             }}
           />
         )}
@@ -444,7 +429,6 @@ export default function GameLibrary({ games }: GameLibraryProps) {
             label={dateFilterLabel}
             handleClose={() => {
               setSelectedDateRangeFilters(null);
-              setCurrentPage(0);
             }}
           />
         )}
