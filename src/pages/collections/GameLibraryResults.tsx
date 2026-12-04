@@ -4,19 +4,19 @@ import { formatDate } from "./formatDate";
 import { getStatusBgColor } from "./gameStatusStyles";
 
 type GameLibraryResultsProps = {
-  filteredGames: (typeof gameData)[0][];
+  currentGamesInPage: (typeof gameData)[0][];
   handleClearFilters: () => void;
 };
 
 export default function GameLibraryResults({
-  filteredGames,
+  currentGamesInPage,
   handleClearFilters
 }: GameLibraryResultsProps) {
   return (
     <section className="section-card bg-background">
-      {filteredGames.length > 0 ? (
+      {currentGamesInPage.length > 0 ? (
         <ul className="flex flex-col gap-2 text-text-primary">
-          {filteredGames.map((game) => (
+          {currentGamesInPage.map((game) => (
             <li
               key={game.id}
               className="flex gap-5 border-b border-text-muted/30 last:border-b-0 py-2.5"

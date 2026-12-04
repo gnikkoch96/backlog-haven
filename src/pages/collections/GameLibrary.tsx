@@ -1,7 +1,7 @@
-import { LibraryBig, Search, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, LibraryBig, Search, X } from "lucide-react";
 import { gameData } from "../../mocks/gameData";
 import GameLibraryFilters from "./GameLibraryFilters";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   sortOptions,
   platformFilterOptions,
@@ -103,6 +103,8 @@ const dateRangeFilter = (
   }
 };
 
+const NUM_GAMES_TO_DISPLAY = 8;
+
 export default function GameLibrary({ games }: GameLibraryProps) {
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -123,6 +125,10 @@ export default function GameLibrary({ games }: GameLibraryProps) {
   );
   const [selectedDateRangeFilters, setSelectedDateRangeFilters] =
     useState<DateRangeSelection | null>(null);
+
+  const [currentPage, setCurrentPage] = useState(0);
+
+  const resultsStartRef = useRef<HTMLDivElement>(null);
 
   // status[0] = game status, status[1] = is checked
   const checkedStatuses = Object.entries(gameStatusFilters)
@@ -159,6 +165,7 @@ export default function GameLibrary({ games }: GameLibraryProps) {
 
   const handleDateRangeApply = (data: DateRangeSelection) => {
     setSelectedDateRangeFilters(data);
+    setCurrentPage(0);
   };
 
   const handleClearFilters = () => {
@@ -168,6 +175,7 @@ export default function GameLibrary({ games }: GameLibraryProps) {
     setSelectedRatingFilter(ratingFilterOptions.at(0));
     setSelectedDateRangeFilters(null);
     setSearchQuery("");
+    setCurrentPage(0);
   };
 
   const handleSort = (
@@ -271,6 +279,11 @@ export default function GameLibrary({ games }: GameLibraryProps) {
     return 0;
   };
 
+  const handleClearSearch = () => {
+    setSearchQuery("");
+    setCurrentPage(0);
+  };
+
   const filteredGames = games
     .filter((game) => {
       // note for each matches the first check is a bypass check if the filter is not used
@@ -302,6 +315,13 @@ export default function GameLibrary({ games }: GameLibraryProps) {
     })
     .sort((a, b) => handleSort(a, b));
 
+  const maxPages = Math.ceil(filteredGames.length / NUM_GAMES_TO_DISPLAY);
+
+  const currentGamesInPage = filteredGames.slice(
+    currentPage * NUM_GAMES_TO_DISPLAY,
+    currentPage * NUM_GAMES_TO_DISPLAY + NUM_GAMES_TO_DISPLAY,
+  );
+
   return (
     <section className="section-card">
       <div className="flex justify-between">
@@ -323,14 +343,17 @@ export default function GameLibrary({ games }: GameLibraryProps) {
             id="game-search"
             placeholder="Search Game..."
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.currentTarget.value)}
+            onChange={(e) => {
+              setSearchQuery(e.currentTarget.value);
+              setCurrentPage(0);
+            }}
             className={`w-32 rounded-md bg-background border border-text-muted/30 text-text-primary text-xs py-2 pl-6 ${searchQuery ? "pr-5" : "pr-2"}`}
           />
           {searchQuery && (
             <button
               type="button"
               className="absolute right-2 text-text-primary top-1/2 -translate-y-1/2"
-              onClick={() => setSearchQuery("")}
+              onClick={handleClearSearch}
             >
               <X className="size-3 stroke-5" />
             </button>
@@ -341,77 +364,90 @@ export default function GameLibrary({ games }: GameLibraryProps) {
       {/* filters */}
       <GameLibraryFilters
         gameStatusFilters={gameStatusFilters}
-        handleGameStatusFilterChanges={setGameStatusFilters}
         selectedSortOption={selectedSortOption}
         selectedDeviceFilter={selectedDeviceFilter}
         selectedPlatformFilter={selectedPlatformFilter}
         selectedRatingFilter={selectedRatingFilter}
         selectedDateRangeFilters={selectedDateRangeFilters}
-        handleDeviceFilterChange={setSelectedDeviceFilter}
-        handlePlatformFilterChange={setSelectedPlatformFilter}
-        handleRatingFilterChange={setSelectedRatingFilter}
+        handleDeviceFilterChange={(option) => {
+          setSelectedDeviceFilter(option);
+          setCurrentPage(0);
+        }}
+        handlePlatformFilterChange={(option) => {
+          setSelectedPlatformFilter(option);
+          setCurrentPage(0);
+        }}
+        handleRatingFilterChange={(option) => {
+          setSelectedRatingFilter(option);
+          setCurrentPage(0);
+        }}
         handleSortChange={setSelectedSortOption}
         handleDateRangeApply={handleDateRangeApply}
+        handleGameStatusFilterChanges={(option) => {
+          setGameStatusFilters(option);
+          setCurrentPage(0);
+        }}
       />
 
       {/* active filter pills */}
-      <div className="flex flex-wrap gap-2">
+      <div ref={resultsStartRef} className="flex flex-wrap gap-2">
         {/* search */}
         {searchQuery && (
           <ActiveFilterPill
             label={`Search "${searchQuery}"`}
-            handleClose={() => setSearchQuery("")}
+            handleClose={handleClearSearch}
           />
         )}
-
         {/* game statuses */}
         {checkedStatuses.length > 0 && (
           <ActiveFilterPill
             label={`Status · ${checkedStatuses.join(", ")}`}
             handleClose={() => {
               setGameStatusFilters(initialFilterOptions);
+              setCurrentPage(0);
             }}
           />
         )}
-
         {/* platform */}
         {selectedPlatformFilter?.value && (
           <ActiveFilterPill
             label={`Platform · ${selectedPlatformFilter?.label}`}
-            handleClose={() =>
-              setSelectedPlatformFilter(platformFilterOptions.at(0))
-            }
+            handleClose={() => {
+              setSelectedPlatformFilter(platformFilterOptions.at(0));
+              setCurrentPage(0);
+            }}
           />
         )}
-
         {/* device  */}
         {selectedDeviceFilter?.value && (
           <ActiveFilterPill
             label={`Device · ${selectedDeviceFilter?.label}`}
-            handleClose={() =>
-              setSelectedDeviceFilter(deviceFilterOptions.at(0))
-            }
+            handleClose={() => {
+              setSelectedDeviceFilter(deviceFilterOptions.at(0));
+              setCurrentPage(0);
+            }}
           />
         )}
-
         {/* rating  */}
         {selectedRatingFilter?.value && (
           <ActiveFilterPill
             label={`Rating ≥ ${selectedRatingFilter.label}`}
-            handleClose={() =>
-              setSelectedRatingFilter(ratingFilterOptions.at(0))
-            }
+            handleClose={() => {
+              setSelectedRatingFilter(ratingFilterOptions.at(0));
+              setCurrentPage(0);
+            }}
           />
         )}
-
         {/* date range  */}
         {dateFilterLabel && (
           <ActiveFilterPill
             label={dateFilterLabel}
-            handleClose={() => setSelectedDateRangeFilters(null)}
+            handleClose={() => {
+              setSelectedDateRangeFilters(null);
+              setCurrentPage(0);
+            }}
           />
         )}
-
         {/* clear all filter button */}
         {hasActiveFilters && (
           <button
@@ -426,9 +462,69 @@ export default function GameLibrary({ games }: GameLibraryProps) {
 
       {/* results */}
       <GameLibraryResults
-        filteredGames={filteredGames}
+        currentGamesInPage={currentGamesInPage}
         handleClearFilters={handleClearFilters}
       />
+
+      {/* pagination */}
+      {currentGamesInPage.length > 0 && (
+        <div className="flex justify-between items-center text-text-muted text-xs">
+          {/* page count */}
+          <span>
+            Showing {currentPage * NUM_GAMES_TO_DISPLAY + 1}-
+            {currentPage * NUM_GAMES_TO_DISPLAY + NUM_GAMES_TO_DISPLAY} of {""}
+            {filteredGames.length} games
+          </span>
+
+          {/* pagination buttons */}
+          <div className="flex items-center gap-2">
+            {/* left button */}
+            <button
+              type="button"
+              onClick={() => {
+                setCurrentPage(currentPage - 1);
+                resultsStartRef.current?.scrollIntoView();
+              }}
+              disabled={currentPage - 1 < 0}
+              className={`flex justify-center items-center border border-text-muted/30 p-1 rounded bg-card ${currentPage - 1 < 0 ? "opacity-50" : "opacity-100"}`}
+            >
+              <ChevronLeft className="size-4" />
+            </button>
+            {/* number buttons (show 3 at a time) */}
+            {Array.from({ length: Math.min(3, maxPages) }, (_, index) => {
+              const firstVisiblePage = Math.min(
+                Math.max(currentPage - 1, 0),
+                maxPages - Math.min(3, maxPages),
+              );
+
+              const pageIndex = firstVisiblePage + index;
+              return (
+                <button
+                  key={pageIndex}
+                  type="button"
+                  className={`border border-text-muted/30 size-7 rounded font-bold ${currentPage === pageIndex ? "bg-accent/30" : "bg-card"}`}
+                  onClick={() => setCurrentPage(pageIndex)}
+                >
+                  {pageIndex + 1}
+                </button>
+              );
+            })}
+
+            {/* right button */}
+            <button
+              type="button"
+              onClick={() => {
+                setCurrentPage(currentPage + 1);
+                resultsStartRef.current?.scrollIntoView();
+              }}
+              disabled={currentPage + 1 >= maxPages}
+              className={`flex justify-center items-center border border-text-muted/30 p-1 rounded bg-card ${currentPage + 1 >= maxPages ? "opacity-50" : "opacity-100"}`}
+            >
+              <ChevronRight className="size-4" />
+            </button>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
