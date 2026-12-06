@@ -57,11 +57,11 @@ export default function CollectionStats({ games }: CollectionStatsProps) {
   ];
 
   return (
-    <section className="section-card">
+    <section className="flex flex-col gap-3 p-3">
       {/* todo add an image in the background */}
       <h2 className="flex gap-2 text-text-primary text-xl font-semibold">
-        <PlayingCardsFan className="text-accent" />
-        My Collection (All Time)
+        <PlayingCardsFan aria-hidden="true" className="text-accent" />
+        My Collection
       </h2>
       <Stats stats={stats} />
     </section>

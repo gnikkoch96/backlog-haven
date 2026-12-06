@@ -327,13 +327,13 @@ export default function GameLibrary({ games }: GameLibraryProps) {
   );
 
   return (
-    <section className="section-card">
+    <section className="flex flex-col gap-2 p-3">
       <div className="flex justify-between">
         {/* title */}
         <span className="flex gap-1 items-center text-text-primary">
           <LibraryBig className="text-accent" />
           <h2 className="text-xl font-semibold">Game Library</h2>
-          <span className="border border-text-muted/30 rounded-xl px-2 bg-background text-sm">
+          <span className="border border-text-muted/30 rounded-lg px-2 bg-card text-sm">
             {filteredGames.length}
           </span>
         </span>
@@ -348,7 +348,7 @@ export default function GameLibrary({ games }: GameLibraryProps) {
             placeholder="Search Game..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.currentTarget.value)}
-            className={`w-32 rounded-md bg-background border border-text-muted/30 text-text-primary text-xs py-2 pl-6 ${searchQuery ? "pr-5" : "pr-2"}`}
+            className={`w-32 rounded-md bg-card/50 border border-text-muted/30 text-text-primary text-xs py-2 pl-6 ${searchQuery ? "pr-5" : "pr-2"}`}
           />
           {searchQuery && (
             <button
@@ -456,7 +456,11 @@ export default function GameLibrary({ games }: GameLibraryProps) {
           {/* page count */}
           <span>
             Showing {currentPage * NUM_GAMES_TO_DISPLAY + 1}-
-            {currentPage * NUM_GAMES_TO_DISPLAY + NUM_GAMES_TO_DISPLAY} of {""}
+            {Math.min(
+              currentPage * NUM_GAMES_TO_DISPLAY + NUM_GAMES_TO_DISPLAY,
+              filteredGames.length,
+            )}{" "}
+            of {""}
             {filteredGames.length} games
           </span>
 

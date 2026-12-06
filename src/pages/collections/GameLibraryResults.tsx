@@ -13,13 +13,13 @@ export default function GameLibraryResults({
   handleClearFilters
 }: GameLibraryResultsProps) {
   return (
-    <section className="section-card bg-background">
+    <section className="section-card p-0">
       {currentGamesInPage.length > 0 ? (
         <ul className="flex flex-col gap-2 text-text-primary">
           {currentGamesInPage.map((game) => (
             <li
               key={game.id}
-              className="flex gap-5 border-b border-text-muted/30 last:border-b-0 py-2.5"
+              className="flex gap-3 border-b border-text-muted/30 last:border-b-0 px-3 py-3"
             >
               {/* image */}
               <img
@@ -31,10 +31,10 @@ export default function GameLibraryResults({
               <div className="inline-flex flex-col gap-1.5 flex-1">
                 <div className="flex justify-between">
                   {/* title */}
-                  <span className="font-bold">{game.title}</span>
+                  <span className="text-sm font-bold">{game.title}</span>
 
                   {/* rating */}
-                  <span className="inline-flex items-center text-sm font-bold gap-2">
+                  <span className="text-text-primary inline-flex items-center text-sm font-bold gap-2">
                     {game.rating && (
                       <Star className="size-4 fill-rating text-transparent" />
                     )}
@@ -43,11 +43,11 @@ export default function GameLibraryResults({
                 </div>
 
                 {/* platform + device */}
-                <div className="flex items-center gap-2 text-xs">
-                  <span className="border border-text-muted/30 rounded px-1 bg-text-muted/20">
+                <div className="flex items-center gap-2 text-[10px]">
+                  <span className="text-text-muted font-semibold border border-text-muted/30 rounded px-1 bg-text-muted/20">
                     {game.platform}
                   </span>
-                  <span className="relative pl-2">
+                  <span className="relative pl-2 text-text-muted text-xs">
                     <span
                       className={`absolute size-0.75 left-0 top-1/2 -translate-y-1/2 shrink-0 rounded-full bg-text-muted`}
                     />
@@ -57,7 +57,7 @@ export default function GameLibraryResults({
 
                 {/* status */}
                 <span
-                  className={`relative w-fit text-xs font-semibold border ${getStatusBgColor(game.status).border} rounded pl-5 pr-2 ${getStatusBgColor(game.status).label} ${getStatusBgColor(game.status).text}`}
+                  className={`relative w-fit text-[10px] font-semibold border ${getStatusBgColor(game.status).border} rounded pl-5 pr-2 ${getStatusBgColor(game.status).label} ${getStatusBgColor(game.status).text}`}
                 >
                   <span
                     className={`absolute size-1.5 left-2 top-1/2 -translate-y-1/2 shrink-0 rounded-full ${getStatusBgColor(game.status).dot} `}
@@ -69,14 +69,14 @@ export default function GameLibraryResults({
                 <div className="inline-flex gap-2">
                   <span className="text-text-muted text-[10px]">
                     Started: {""}
-                    <span className="text-text-primary font-bold">
+                    <span className="text-text-muted font-bold">
                       {(game.dateStarted && formatDate(game.dateStarted)) ||
                         "-"}
                     </span>
                   </span>
                   <span className="text-text-muted text-[10px]">
                     Finished:{" "}
-                    <span className="text-text-primary font-bold">
+                    <span className="text-text-muted font-bold">
                       {(game.dateFinished && formatDate(game.dateFinished)) ||
                         "-"}
                     </span>

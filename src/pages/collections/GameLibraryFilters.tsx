@@ -67,17 +67,17 @@ export default function GameLibraryFilters({
   };
 
   return (
-    <section className="section-card border-none p-0">
+    <section className="section-card">
       <div className="flex flex-col gap-2">
         {/* status button filter */}
-        <ul className="flex gap-2 truncate overflow-x-auto text-text-muted p-1">
+        <ul className="flex gap-2 truncate scrollbar-none overflow-x-auto text-text-muted">
           {Object.entries(gameStatusFilters).map((gameStatusFilter) => {
             const [gameStatus, isGameStatusChecked] = gameStatusFilter;
 
             return (
               <li
                 key={gameStatus}
-                className="flex gap-1 border border-text-muted/30 bg-background rounded"
+                className="flex gap-1"
               >
                 <input
                   type="checkbox"
@@ -106,6 +106,8 @@ export default function GameLibraryFilters({
           })}
         </ul>
       </div>
+
+      <hr className="border-text-muted/30" />
 
       {/* other filters */}
       <div className="flex flex-col gap-2">
