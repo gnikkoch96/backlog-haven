@@ -16,9 +16,8 @@ export function MobileNavigation() {
       {navItems.map(({ label, href, icon: Icon }) => {
         return (
           // todo replace with react-router once we have it
-          <div>
+          <div key={label}>
             <Link
-              key={label}
               to={`${href}`}
               className="flex flex-col justify-center items-center text-text-muted"
             >
