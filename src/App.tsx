@@ -3,7 +3,8 @@ import "@fontsource-variable/inter";
 import Home from "./pages/home/Home";
 import { MobileNavigation } from "./components/Navigation";
 import Collections from "./pages/collections/Collections";
-import { BrowserRouter, Route, Routes } from "react-router";
+import {Route, Routes } from "react-router";
+import GameDetails from "./pages/collections/GameDetails";
 
 function App() {
   return (
@@ -11,12 +12,11 @@ function App() {
       <Header />
 
       <div className="px-3">
-        <BrowserRouter>
-          <Routes>
-            <Route index path="home" element={<Home />} />
-            <Route path="collection" element={<Collections />} />
-          </Routes>
-        </BrowserRouter>
+        <Routes>
+          <Route index path="home" element={<Home />} />
+          <Route path="collection" element={<Collections />} />
+          <Route path="/collections/:gameId" element={<GameDetails />} />
+        </Routes>
       </div>
 
       <MobileNavigation />

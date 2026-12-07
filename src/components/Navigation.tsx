@@ -1,4 +1,5 @@
 import { Home, PlayingCardsFan, RotateCcwClock } from "lucide-react";
+import { Link } from "react-router";
 
 const navItems = [
   { label: "Home", href: "/home", icon: Home },
@@ -15,14 +16,16 @@ export function MobileNavigation() {
       {navItems.map(({ label, href, icon: Icon }) => {
         return (
           // todo replace with react-router once we have it
-          <a
-            key={label}
-            href={href}
-            className="flex flex-col justify-center items-center text-text-muted"
-          >
-            <Icon className="size-5"/>
-            <span className="text-xs">{label}</span>
-          </a>
+          <div>
+            <Link
+              key={label}
+              to={`${href}`}
+              className="flex flex-col justify-center items-center text-text-muted"
+            >
+              <Icon className="size-5" />
+              <span className="text-xs">{label}</span>
+            </Link>
+          </div>
         );
       })}
     </nav>

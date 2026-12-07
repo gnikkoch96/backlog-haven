@@ -20,6 +20,7 @@ export default function GameLibraryResults({
             <li
               key={game.id}
               className="flex gap-3 border-b border-text-muted/30 last:border-b-0 p-3"
+            
             >
               {/* image */}
               <img
