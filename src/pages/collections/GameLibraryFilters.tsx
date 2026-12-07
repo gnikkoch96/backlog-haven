@@ -67,7 +67,7 @@ export default function GameLibraryFilters({
   };
 
   return (
-    <section className="section-card">
+    <div className="section-card">
       <div className="flex flex-col gap-2">
         {/* status button filter */}
         <ul className="flex gap-2 truncate scrollbar-none overflow-x-auto text-text-muted">
@@ -197,6 +197,6 @@ export default function GameLibraryFilters({
           />
         </>
       )}
-    </section>
+    </div>
   );
 }

@@ -327,7 +327,7 @@ export default function GameLibrary({ games }: GameLibraryProps) {
   );
 
   return (
-    <section className="flex flex-col gap-2 p-3">
+    <section className="flex flex-col gap-2">
       <div className="flex justify-between">
         {/* title */}
         <span className="flex gap-1 items-center text-text-primary">

@@ -13,13 +13,13 @@ export default function GameLibraryResults({
   handleClearFilters
 }: GameLibraryResultsProps) {
   return (
-    <section className="section-card p-0">
+    <div className="section-card p-0">
       {currentGamesInPage.length > 0 ? (
-        <ul className="flex flex-col gap-2 text-text-primary">
+        <ul className="flex flex-col text-text-primary">
           {currentGamesInPage.map((game) => (
             <li
               key={game.id}
-              className="flex gap-3 border-b border-text-muted/30 last:border-b-0 px-3 py-3"
+              className="flex gap-3 border-b border-text-muted/30 last:border-b-0 p-3"
             >
               {/* image */}
               <img
@@ -28,7 +28,8 @@ export default function GameLibraryResults({
                 className="object-cover h-25 rounded border border-text-muted/30"
               />
 
-              <div className="inline-flex flex-col gap-1.5 flex-1">
+              {/* metadata */}
+              <div className="inline-flex flex-col justify-between flex-1">
                 <div className="flex justify-between">
                   {/* title */}
                   <span className="text-sm font-bold">{game.title}</span>
@@ -99,6 +100,6 @@ export default function GameLibraryResults({
           </button>
         </div>
       )}
-    </section>
+    </div>
   );
 }
