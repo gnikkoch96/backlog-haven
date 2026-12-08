@@ -104,34 +104,103 @@ const dateRangeFilter = (
 };
 
 const NUM_GAMES_TO_DISPLAY = 8;
+const GAME_LIBRARY_CONFIG_LOCALSTORAGE_PATH = "game-library-configs";
 
 export default function GameLibrary({ games }: GameLibraryProps) {
-  const [searchQuery, setSearchQuery] = useState("");
+  const [savedFilters] = useState(() => {
+    try {
+      const stored = localStorage.getItem(
+        GAME_LIBRARY_CONFIG_LOCALSTORAGE_PATH,
+      );
+      return stored ? JSON.parse(stored) : null;
+    } catch (e) {
+      return null;
+    }
+  });
 
-  const [gameStatusFilters, setGameStatusFilters] =
-    useState(initialFilterOptions);
+  const [searchQuery, setSearchQuery] = useState(
+    savedFilters?.searchQuery ?? "",
+  );
+
+  const [gameStatusFilters, setGameStatusFilters] = useState(
+    savedFilters?.gameStatusFilters ?? initialFilterOptions,
+  );
 
   const [selectedSortOption, setSelectedSortOption] = useState(
-    sortOptions.at(0),
+    savedFilters?.selectedSortOption ?? sortOptions.at(0),
   );
   const [selectedPlatformFilter, setSelectedPlatformFilter] = useState(
-    platformFilterOptions.at(0),
+    savedFilters?.selectedPlatformFilter ?? platformFilterOptions.at(0),
   );
   const [selectedDeviceFilter, setSelectedDeviceFilter] = useState(
-    deviceFilterOptions.at(0),
+    savedFilters?.selectedDeviceFilter ?? deviceFilterOptions.at(0),
   );
   const [selectedRatingFilter, setSelectedRatingFilter] = useState(
-    ratingFilterOptions.at(0),
+    savedFilters?.selectedRatingFilter ?? ratingFilterOptions.at(0),
   );
   const [selectedDateRangeFilters, setSelectedDateRangeFilters] =
-    useState<DateRangeSelection | null>(null);
+    useState<DateRangeSelection | null>(
+      savedFilters?.selectedDateRangeFilters ?? null,
+    );
 
-  const [currentPage, setCurrentPage] = useState(0);
+  const [currentPage, setCurrentPage] = useState(
+    savedFilters?.currentPage ?? 0,
+  );
 
   const resultsStartRef = useRef<HTMLDivElement>(null);
 
+  const resetPage = () => setCurrentPage(0);
+
+  const handleSearchChange = (query: string) => {
+    setSearchQuery(query);
+    resetPage();
+  };
+
+  const handleGameStatusFilterChanges = (filters: typeof gameStatusFilters) => {
+    setGameStatusFilters(filters);
+    resetPage();
+  };
+
+  const handleSortChange = (option: typeof selectedSortOption) => {
+    setSelectedSortOption(option);
+    resetPage();
+  };
+
+  const handlePlatformFilterChange = (option: typeof selectedPlatformFilter) => {
+    setSelectedPlatformFilter(option);
+    resetPage();
+  };
+
+  const handleDeviceFilterChange = (option: typeof selectedDeviceFilter) => {
+    setSelectedDeviceFilter(option);
+    resetPage();
+  };
+
+  const handleRatingFilterChange = (option: typeof selectedRatingFilter) => {
+    setSelectedRatingFilter(option);
+    resetPage();
+  };
+
+  const handleDateRangeApply = (filters: DateRangeSelection | null) => {
+    setSelectedDateRangeFilters(filters);
+    resetPage();
+  };
+
+  // Save filter settings in local storage.
   useEffect(() => {
-    setCurrentPage(0);
+    localStorage.setItem(
+      "game-library-configs",
+      JSON.stringify({
+        searchQuery,
+        gameStatusFilters,
+        selectedPlatformFilter,
+        selectedDeviceFilter,
+        selectedRatingFilter,
+        selectedDateRangeFilters,
+        currentPage,
+        selectedSortOption,
+      }),
+    );
   }, [
     searchQuery,
     gameStatusFilters,
@@ -139,6 +208,8 @@ export default function GameLibrary({ games }: GameLibraryProps) {
     selectedDeviceFilter,
     selectedRatingFilter,
     selectedDateRangeFilters,
+    currentPage,
+    selectedSortOption,
   ]);
 
   // status[0] = game status, status[1] = is checked
@@ -175,12 +246,12 @@ export default function GameLibrary({ games }: GameLibraryProps) {
           `${selectedDateRangeFilters.dateField} · ${formatDate(selectedDateRangeFilters.startDate)} - ${formatDate(selectedDateRangeFilters.endDate)} `);
 
   const handleClearFilters = () => {
-    setGameStatusFilters(initialFilterOptions);
+    handleGameStatusFilterChanges(initialFilterOptions);
     setSelectedPlatformFilter(platformFilterOptions.at(0));
     setSelectedDeviceFilter(deviceFilterOptions.at(0));
     setSelectedRatingFilter(ratingFilterOptions.at(0));
-    setSelectedDateRangeFilters(null);
-    setSearchQuery("");
+    handleDateRangeApply(null);
+    handleSearchChange("");
   };
 
   const handleSort = (
@@ -285,7 +356,7 @@ export default function GameLibrary({ games }: GameLibraryProps) {
   };
 
   const handleClearSearch = () => {
-    setSearchQuery("");
+    handleSearchChange("");
   };
 
   const filteredGames = games
@@ -347,7 +418,7 @@ export default function GameLibrary({ games }: GameLibraryProps) {
             id="game-search"
             placeholder="Search Game..."
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.currentTarget.value)}
+            onChange={(e) => handleSearchChange(e.currentTarget.value)}
             className={`w-32 rounded-md bg-card/50 border border-text-muted/30 text-text-primary text-xs py-2 pl-6 ${searchQuery ? "pr-5" : "pr-2"}`}
           />
           {searchQuery && (
@@ -370,12 +441,12 @@ export default function GameLibrary({ games }: GameLibraryProps) {
         selectedPlatformFilter={selectedPlatformFilter}
         selectedRatingFilter={selectedRatingFilter}
         selectedDateRangeFilters={selectedDateRangeFilters}
-        handleDeviceFilterChange={setSelectedDeviceFilter}
-        handlePlatformFilterChange={setSelectedPlatformFilter}
-        handleRatingFilterChange={setSelectedRatingFilter}
-        handleSortChange={setSelectedSortOption}
-        handleDateRangeApply={setSelectedDateRangeFilters}
-        handleGameStatusFilterChanges={setGameStatusFilters}
+        handleDeviceFilterChange={handleDeviceFilterChange}
+        handlePlatformFilterChange={handlePlatformFilterChange}
+        handleRatingFilterChange={handleRatingFilterChange}
+        handleSortChange={handleSortChange}
+        handleDateRangeApply={handleDateRangeApply}
+        handleGameStatusFilterChanges={handleGameStatusFilterChanges}
       />
 
       {/* active filter pills */}
@@ -392,7 +463,7 @@ export default function GameLibrary({ games }: GameLibraryProps) {
           <ActiveFilterPill
             label={`Status · ${checkedStatuses.join(", ")}`}
             handleClose={() => {
-              setGameStatusFilters(initialFilterOptions);
+              handleGameStatusFilterChanges(initialFilterOptions);
             }}
           />
         )}
@@ -401,7 +472,7 @@ export default function GameLibrary({ games }: GameLibraryProps) {
           <ActiveFilterPill
             label={`Platform · ${selectedPlatformFilter?.label}`}
             handleClose={() => {
-              setSelectedPlatformFilter(platformFilterOptions.at(0));
+              handlePlatformFilterChange(platformFilterOptions.at(0));
             }}
           />
         )}
@@ -410,7 +481,7 @@ export default function GameLibrary({ games }: GameLibraryProps) {
           <ActiveFilterPill
             label={`Device · ${selectedDeviceFilter?.label}`}
             handleClose={() => {
-              setSelectedDeviceFilter(deviceFilterOptions.at(0));
+              handleDeviceFilterChange(deviceFilterOptions.at(0));
             }}
           />
         )}
@@ -419,7 +490,7 @@ export default function GameLibrary({ games }: GameLibraryProps) {
           <ActiveFilterPill
             label={`Rating ≥ ${selectedRatingFilter.label}`}
             handleClose={() => {
-              setSelectedRatingFilter(ratingFilterOptions.at(0));
+              handleRatingFilterChange(ratingFilterOptions.at(0));
             }}
           />
         )}
@@ -428,7 +499,7 @@ export default function GameLibrary({ games }: GameLibraryProps) {
           <ActiveFilterPill
             label={dateFilterLabel}
             handleClose={() => {
-              setSelectedDateRangeFilters(null);
+              handleDateRangeApply(null);
             }}
           />
         )}

@@ -34,7 +34,7 @@ export default function GameDetails() {
               <div className="flex gap-2">
                 {/* status */}
                 <span
-                  className={`relative flex items-center w-fit text-sm font-semibold border ${getStatusBgColor(game.status).border} rounded pl-5 pr-2 ${getStatusBgColor(game.status).label} ${getStatusBgColor(game.status).text}`}
+                  className={`relative flex items-center w-fit text-xs font-semibold border ${getStatusBgColor(game.status).border} rounded pl-5 pr-2 ${getStatusBgColor(game.status).label} ${getStatusBgColor(game.status).text}`}
                 >
                   <span
                     className={`absolute size-1.5 left-2 top-1/2 -translate-y-1/2 shrink-0 rounded-full ${getStatusBgColor(game.status).dot} `}
@@ -43,7 +43,7 @@ export default function GameDetails() {
                 </span>
 
                 {/* rating */}
-                <span className="text-text-primary inline-flex items-center text-lg font-bold gap-1">
+                <span className="text-text-primary inline-flex items-center text-md font-bold gap-1">
                   {game.rating && (
                     <Star className="size-4 fill-rating text-transparent" />
                   )}
@@ -119,7 +119,7 @@ export default function GameDetails() {
                     new Date(a.createdAt).getTime(),
                 )
                 .map((note) => (
-                  <li className="py-3 border-b last:border-0 border-text-muted">
+                  <li key={note.id} className="py-3 border-b last:border-0 border-text-muted">
                     {/* date + rating (optional) */}
                     <div className="flex justify-between text-text-primary">
                       {/* todo also show time */}
