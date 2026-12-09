@@ -166,7 +166,9 @@ export default function GameLibrary({ games }: GameLibraryProps) {
     resetPage();
   };
 
-  const handlePlatformFilterChange = (option: typeof selectedPlatformFilter) => {
+  const handlePlatformFilterChange = (
+    option: typeof selectedPlatformFilter,
+  ) => {
     setSelectedPlatformFilter(option);
     resetPage();
   };
@@ -189,7 +191,7 @@ export default function GameLibrary({ games }: GameLibraryProps) {
   // Save filter settings in local storage.
   useEffect(() => {
     localStorage.setItem(
-      "game-library-configs",
+      GAME_LIBRARY_CONFIG_LOCALSTORAGE_PATH,
       JSON.stringify({
         searchQuery,
         gameStatusFilters,
@@ -391,6 +393,18 @@ export default function GameLibrary({ games }: GameLibraryProps) {
     .sort((a, b) => handleSort(a, b));
 
   const maxPages = Math.ceil(filteredGames.length / NUM_GAMES_TO_DISPLAY);
+
+  // Keep the current page within range when the filtered result count changes.
+  useEffect(() => {
+    if (maxPages === 0) {
+      if (currentPage !== 0) setCurrentPage(0);
+      return;
+    }
+
+    if (currentPage >= maxPages) {
+      setCurrentPage(maxPages - 1);
+    }
+  }, [currentPage, maxPages]);
 
   const currentGamesInPage = filteredGames.slice(
     currentPage * NUM_GAMES_TO_DISPLAY,

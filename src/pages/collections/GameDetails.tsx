@@ -25,7 +25,7 @@ export default function GameDetails() {
             {/* game image */}
             <img
               src={game.coverPath}
-              alt={`${game.coverPath} cover art`}
+              alt={`${game.title} cover art`}
               className="object-cover h-40 rounded border border-text-muted/30"
             />
 
@@ -119,7 +119,10 @@ export default function GameDetails() {
                     new Date(a.createdAt).getTime(),
                 )
                 .map((note) => (
-                  <li key={note.id} className="py-3 border-b last:border-0 border-text-muted">
+                  <li
+                    key={note.id}
+                    className="py-3 border-b last:border-0 border-text-muted"
+                  >
                     {/* date + rating (optional) */}
                     <div className="flex justify-between text-text-primary">
                       {/* todo also show time */}

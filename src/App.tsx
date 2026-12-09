@@ -3,7 +3,7 @@ import "@fontsource-variable/inter";
 import Home from "./pages/home/Home";
 import { MobileNavigation } from "./components/Navigation";
 import Collections from "./pages/collections/Collections";
-import {Route, Routes } from "react-router";
+import { Route, Routes } from "react-router";
 import GameDetails from "./pages/collections/GameDetails";
 
 function App() {

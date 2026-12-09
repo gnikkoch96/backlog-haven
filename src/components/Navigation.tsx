@@ -15,16 +15,14 @@ export function MobileNavigation() {
     >
       {navItems.map(({ label, href, icon: Icon }) => {
         return (
-          // todo replace with react-router once we have it
-          <div key={label}>
-            <Link
+          <Link
+              key={label}
               to={`${href}`}
               className="flex flex-col justify-center items-center text-text-muted"
             >
               <Icon className="size-5" />
               <span className="text-xs">{label}</span>
             </Link>
-          </div>
         );
       })}
     </nav>
