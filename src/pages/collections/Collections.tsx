@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { gameData } from "../../mocks/gameData";
 import CollectionStats from "./CollectionStats";
 import GameLibrary from "./GameLibrary";
