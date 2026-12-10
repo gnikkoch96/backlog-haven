@@ -1,4 +1,4 @@
-import { Link, useParams } from "react-router";
+import { useNavigate, useParams } from "react-router";
 import { gameData } from "../../mocks/gameData";
 import { ChevronLeft, Star } from "lucide-react";
 import { getStatusBgColor } from "./gameStatusStyles";
@@ -7,16 +7,17 @@ import { formatDate } from "./formatDate";
 export default function GameDetails() {
   const { gameId } = useParams();
   const game = gameData.find((game) => game.id == gameId);
+  const navigate = useNavigate();
 
   return (
     <main className="flex flex-col gap-5 pb-20">
-      {/* back to collection link */}
-      <Link
-        to="/collection"
+      <button
+        type="button"
         className="flex items-center text-sm text-accent cursor-pointer"
+        onClick={() => navigate(-1)}
       >
-        <ChevronLeft className="size-5" /> Back to Collection
-      </Link>
+        <ChevronLeft className="size-5" /> Back
+      </button>
 
       {game ? (
         <div className="flex flex-col gap-5">

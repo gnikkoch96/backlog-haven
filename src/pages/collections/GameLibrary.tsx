@@ -14,6 +14,7 @@ import type { DateRangeSelection } from "../../types/filters";
 import ActiveFilterPill from "./ActiveFilterPill";
 import GameLibraryResults from "./GameLibraryResults";
 import { formatDate } from "./formatDate";
+import { useSearchParams } from "react-router";
 
 type GameLibraryProps = {
   games: typeof gameData;
@@ -105,6 +106,7 @@ const dateRangeFilter = (
 
 const NUM_GAMES_TO_DISPLAY = 8;
 const GAME_LIBRARY_CONFIG_LOCALSTORAGE_PATH = "game-library-configs";
+const SEARCH_PARAM_PAGE = "page";
 
 export default function GameLibrary({ games }: GameLibraryProps) {
   const [savedFilters] = useState(() => {
@@ -143,13 +145,15 @@ export default function GameLibrary({ games }: GameLibraryProps) {
       savedFilters?.selectedDateRangeFilters ?? null,
     );
 
-  const [currentPage, setCurrentPage] = useState(
-    savedFilters?.currentPage ?? 0,
-  );
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const resultsStartRef = useRef<HTMLDivElement>(null);
 
-  const resetPage = () => setCurrentPage(0);
+  const resetPage = () => {
+    const nextParams = new URLSearchParams(searchParams);
+    nextParams.delete("page");
+    setSearchParams(nextParams, { replace: true });
+  };
 
   const handleSearchChange = (query: string) => {
     setSearchQuery(query);
@@ -188,6 +192,15 @@ export default function GameLibrary({ games }: GameLibraryProps) {
     resetPage();
   };
 
+  const handlePageChange = (page: number) => {
+    const nextParams = new URLSearchParams(searchParams);
+
+    if (page === 0) nextParams.delete(SEARCH_PARAM_PAGE);
+    else nextParams.set(SEARCH_PARAM_PAGE, String(page));
+
+    setSearchParams(nextParams, { replace: true });
+  };
+
   // Save filter settings in local storage.
   useEffect(() => {
     localStorage.setItem(
@@ -199,7 +212,6 @@ export default function GameLibrary({ games }: GameLibraryProps) {
         selectedDeviceFilter,
         selectedRatingFilter,
         selectedDateRangeFilters,
-        currentPage,
         selectedSortOption,
       }),
     );
@@ -210,7 +222,6 @@ export default function GameLibrary({ games }: GameLibraryProps) {
     selectedDeviceFilter,
     selectedRatingFilter,
     selectedDateRangeFilters,
-    currentPage,
     selectedSortOption,
   ]);
 
@@ -394,17 +405,32 @@ export default function GameLibrary({ games }: GameLibraryProps) {
 
   const maxPages = Math.ceil(filteredGames.length / NUM_GAMES_TO_DISPLAY);
 
-  // Keep the current page within range when the filtered result count changes.
+  const pageParam = searchParams.get(SEARCH_PARAM_PAGE);
+  const parsedPage = Number(pageParam);
+  const currentPage =
+    pageParam != null && Number.isInteger(parsedPage) && parsedPage >= 0
+      ? maxPages === 0
+        ? 0
+        : Math.min(parsedPage, maxPages - 1)
+      : 0;
+
+  // sync page search param with current page if needed
   useEffect(() => {
-    if (maxPages === 0) {
-      if (currentPage !== 0) setCurrentPage(0);
-      return;
+    const normalizedPageParam = currentPage === 0 ? null : String(currentPage);
+
+    // no need to update if pages are in sync
+    if (pageParam === normalizedPageParam) return;
+
+    const nextParams = new URLSearchParams(searchParams);
+
+    if(normalizedPageParam === null){
+      nextParams.delete(SEARCH_PARAM_PAGE);
+    }else{
+      nextParams.set(SEARCH_PARAM_PAGE, normalizedPageParam);
     }
 
-    if (currentPage >= maxPages) {
-      setCurrentPage(maxPages - 1);
-    }
-  }, [currentPage, maxPages]);
+    setSearchParams(nextParams, {replace: true});
+  }, [currentPage, pageParam, searchParams, setSearchParams]);
 
   const currentGamesInPage = filteredGames.slice(
     currentPage * NUM_GAMES_TO_DISPLAY,
@@ -555,7 +581,7 @@ export default function GameLibrary({ games }: GameLibraryProps) {
             <button
               type="button"
               onClick={() => {
-                setCurrentPage(currentPage - 1);
+                handlePageChange(currentPage - 1);
                 resultsStartRef.current?.scrollIntoView();
               }}
               disabled={currentPage - 1 < 0}
@@ -577,7 +603,7 @@ export default function GameLibrary({ games }: GameLibraryProps) {
                   type="button"
                   className={`border border-text-muted/30 size-7 rounded font-bold ${currentPage === pageIndex ? "bg-accent/30" : "bg-card"}`}
                   onClick={() => {
-                    setCurrentPage(pageIndex);
+                    handlePageChange(pageIndex);
                     resultsStartRef.current?.scrollIntoView();
                   }}
                 >
@@ -590,7 +616,7 @@ export default function GameLibrary({ games }: GameLibraryProps) {
             <button
               type="button"
               onClick={() => {
-                setCurrentPage(currentPage + 1);
+                handlePageChange(currentPage + 1);
                 resultsStartRef.current?.scrollIntoView();
               }}
               disabled={currentPage + 1 >= maxPages}
