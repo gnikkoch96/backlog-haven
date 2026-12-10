@@ -1,13 +1,19 @@
-import { useNavigate, useParams } from "react-router";
+import { useLocation, useNavigate, useParams } from "react-router";
 import { gameData } from "../../mocks/gameData";
 import { ChevronLeft, Star } from "lucide-react";
 import { getStatusBgColor } from "./gameStatusStyles";
 import { formatDate } from "./formatDate";
+import { useEffect } from "react";
 
 export default function GameDetails() {
   const { gameId } = useParams();
   const game = gameData.find((game) => game.id == gameId);
   const navigate = useNavigate();
+
+  const location = useLocation();
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [location.pathname]);
 
   return (
     <main className="flex flex-col gap-5 pb-20">
