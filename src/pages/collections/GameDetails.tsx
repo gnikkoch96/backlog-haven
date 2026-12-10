@@ -20,7 +20,12 @@ export default function GameDetails() {
       <button
         type="button"
         className="flex items-center text-sm text-accent cursor-pointer"
-        onClick={() => navigate(-1)}
+        onClick={() => {
+          if(location.state?.fromBacklogHaven)
+            navigate(-1)
+
+          navigate("/home");
+        }}
       >
         <ChevronLeft className="size-5" /> Back
       </button>
