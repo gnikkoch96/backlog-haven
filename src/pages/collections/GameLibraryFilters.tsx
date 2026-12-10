@@ -185,9 +185,10 @@ export default function GameLibraryFilters({
 
       {showDateRangeFilter && (
         <>
+          {/* dark overlay */}
           <div
             aria-hidden="true"
-            className="fixed top-0 left-0 bg-background/90 w-full h-full"
+            className="fixed top-0 left-0 bg-background/90 w-full h-full z-10"
             onClick={handleDateRangeClose}
           />
           <DateRangeFilter
