@@ -1,4 +1,5 @@
 import { Gamepad2, Search } from "lucide-react";
+import { Link } from "react-router";
 
 export default function Header() {
   return (
@@ -11,10 +12,10 @@ export default function Header() {
 
       <div className="flex justify-between items-center p-3">
         {/* icon + title */}
-        <div className="flex items-center gap-2">
+        <Link to="/home" className="flex items-center gap-2">
           <Gamepad2 className="text-accent" />
           <p className="text-text-primary font-semibold">Backlog Haven</p>
-        </div>
+        </Link>
 
         {/* search icon + profile */}
         <div className="flex gap-2">

@@ -1,4 +1,3 @@
-import { PlayingCardsFan } from "lucide-react";
 import Stats from "../../components/Stats";
 import { GAME_STATUS } from "../../constants/gameStatus";
 import { gameData } from "../../mocks/gameData";
@@ -57,12 +56,7 @@ export default function CollectionStats({ games }: CollectionStatsProps) {
   ];
 
   return (
-    <section className="flex flex-col gap-3 p-3">
-      {/* todo add an image in the background */}
-      <h2 className="flex gap-2 text-text-primary text-xl font-semibold">
-        <PlayingCardsFan aria-hidden="true" className="text-accent" />
-        My Collection
-      </h2>
+    <section className="flex flex-col gap-3">
       <Stats stats={stats} />
     </section>
   );
