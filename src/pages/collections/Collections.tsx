@@ -5,7 +5,7 @@ import GameLibrary from "./GameLibrary";
 import { PlayingCardsFan } from "lucide-react";
 
 export default function Collections() {
-  const [games, setGames] = useState(gameData);
+  const games = gameData;
 
   return (
     <main className="flex flex-col gap-3 pb-18 px-2">
