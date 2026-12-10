@@ -13,7 +13,9 @@ function App() {
 
       <div className="px-3">
         <Routes>
-          <Route index path="home" element={<Home />} />
+          {/* todo replace with landing page when created */}
+          <Route path="/" element={<Home/>}/>
+          <Route path="home" element={<Home />} />
           <Route path="collection" element={<Collections />} />
           <Route path="collection/:gameId" element={<GameDetails />} />
         </Routes>
