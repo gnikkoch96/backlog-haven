@@ -1,6 +1,7 @@
 import { Check, Minus, Star } from "lucide-react";
 import { GAME_STATUS } from "../../constants/gameStatus";
 import { gameData } from "../../mocks/gameData";
+import { Link } from "react-router";
 
 const MAX_RECENT_COMPLETIONS = 5;
 
@@ -53,7 +54,14 @@ export default function RecentCompletions() {
               className="flex flex-col gap-1 items-start w-[30%] shrink-0"
             >
               {/* game art + status indicator */}
-              <div className="relative">
+              <Link
+                to={`/collection/${game.id}`}
+                className="relative"
+                state={{
+                  returnTo: `${location.pathname}${location.search}`,
+                  gameId: game.id,
+                }}
+              >
                 <img
                   src={game.coverPath}
                   alt={`${game.title} cover art`}
@@ -65,9 +73,12 @@ export default function RecentCompletions() {
                   aria-label={game.status}
                   className={`absolute top-0 right-0 z-10 rounded-full size-4 flex justify-center items-center ${game.status === GAME_STATUS.COMPLETED ? "bg-completed" : "bg-abandoned"}`}
                 >
-                  <StatusIcon aria-hidden="true" className="size-3 stroke-5 text-background" />
+                  <StatusIcon
+                    aria-hidden="true"
+                    className="size-3 stroke-5 text-background"
+                  />
                 </span>
-              </div>
+              </Link>
 
               {/* title */}
               <p className="text-text-primary text-xs font-bold line-clamp-2 min-w-0">
