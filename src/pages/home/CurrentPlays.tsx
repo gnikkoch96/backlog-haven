@@ -2,6 +2,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import { gameData } from "../../mocks/gameData";
 import { GAME_STATUS } from "../../constants/gameStatus";
+import { Link, useLocation } from "react-router";
 
 const MS_PER_DAY = 1000 * 60 * 60 * 24;
 const AUTO_SCROLL_DELAY = 7000;
@@ -35,6 +36,8 @@ export default function CurrentPlays() {
   const carouselRef = useRef<HTMLUListElement>(null);
   const pauseTimerRef = useRef<number | null>(null);
 
+  const location = useLocation();
+
   const currentlyPlayingGames = games.filter(
     (game) => game.status === GAME_STATUS.CURRENTLY_PLAYING,
   );
@@ -53,7 +56,27 @@ export default function CurrentPlays() {
   const isFirstGame = activeIndex === 0;
   const isLastGame = activeIndex === displayedCurrentPlays.length - 1;
 
-  const scrollToSlide = (index: number) => {
+  // check to see if we are returning from game details
+  const activeGameId = location.state?.activeGameId;
+
+  useEffect(() => {
+    if (activeGameId) {
+      const activeGameIndex = displayedCurrentPlays.findIndex(
+        (game) => game.id === activeGameId,
+      );
+
+      // edge case: can't find game
+      if(activeGameIndex < 0) return;
+      
+      setActiveIndex(activeGameIndex);
+      scrollToSlide(activeGameIndex, "instant");
+    }
+  }, [activeGameId]);
+
+  const scrollToSlide = (
+    index: number,
+    behavior: ScrollBehavior = "smooth",
+  ) => {
     const carousel = carouselRef.current;
     if (!carousel) return;
 
@@ -62,7 +85,7 @@ export default function CurrentPlays() {
     );
 
     slide?.scrollIntoView({
-      behavior: "smooth",
+      behavior,
       inline: "center",
       block: "nearest",
     });
@@ -235,7 +258,14 @@ export default function CurrentPlays() {
               data-index={index}
               className={`flex justify-center items-center  border-text-muted shrink-0 w-[70%] snap-center overflow-hidden transition duration-300 ${activeIndex === index ? "scale-90 opacity-90" : "scale-70 opacity-50"}`}
             >
-              <div className="flex flex-col items-center gap-2 justify-center">
+              <Link
+                to={`/collection/${game.id}`}
+                className="flex flex-col items-center gap-2 justify-center"
+                state={{
+                  returnTo: `${location.pathname}${location.search}`,
+                  gameId: game.id,
+                }}
+              >
                 <img
                   src={game.coverPath}
                   alt={`${game.title} cover art`}
@@ -254,7 +284,8 @@ export default function CurrentPlays() {
                   <div className="flex gap-2">
                     <span className="bg-surface rounded px-2 text-text-primary line-clamp-1">
                       {game.platform}
-                    </span> /
+                    </span>{" "}
+                    /
                     <span className="bg-surface rounded px-2 text-text-primary line-clamp-1">
                       {game.device}
                     </span>
@@ -267,7 +298,7 @@ export default function CurrentPlays() {
                     </p>
                   )}
                 </div>
-              </div>
+              </Link>
             </li>
           ))}
 
