@@ -9,32 +9,46 @@ const toggleButtonBase = "px-3 py-1.5 text-sm rounded-lg font-medium";
 export default function GameStats() {
   const [period, setPeriod] = useState<"all" | "year">("year");
   const games = gameData;
-  
+
+  const currentYear = new Date().getUTCFullYear();
+
   // completed
   const completedGames = games.filter(
-    (game) => game.status === GAME_STATUS.COMPLETED,
+    (game) =>
+      game.status === GAME_STATUS.COMPLETED &&
+      (period === "all" ||
+        (game.dateFinished &&
+          new Date(game.dateFinished).getUTCFullYear() === currentYear)),
   ).length;
 
   // abandoned
   const abandonedGames = games.filter(
-    (game) => game.status === GAME_STATUS.ABANDONED,
+    (game) =>
+      game.status === GAME_STATUS.ABANDONED &&
+      (period === "all" ||
+        (game.dateStarted &&
+          new Date(game.dateStarted).getUTCFullYear() === currentYear)),
   ).length;
 
   // currently playin
-  const currentlyPlaying = games.filter(
-    (game) => game.status == GAME_STATUS.CURRENTLY_PLAYING,
-  ).length;
+  // const currentlyPlaying = games.filter(
+  //   (game) =>
+  //     game.status == GAME_STATUS.CURRENTLY_PLAYING &&
+  //     (period === "year" ||
+  //       (game.dateStarted &&
+  //         new Date(game.dateStarted).getUTCFullYear() === currentYear)),
+  // ).length;
 
   // completion rate (completed/total)
-  const totalGames = completedGames + abandonedGames + currentlyPlaying;
+  const totalGames = completedGames + abandonedGames;
 
   const completionRate = (completedGames / totalGames) * 100;
 
   const stats: StatItem[] = [
-    { label: 'Completed', value: completedGames },
-    { label: 'Abandoned', value: abandonedGames },
+    { label: "Completed", value: completedGames },
+    { label: "Abandoned", value: abandonedGames },
     {
-      label: 'Completion Rate',
+      label: "Completion Rate",
       value: Number(completionRate.toFixed(2)),
     },
   ];

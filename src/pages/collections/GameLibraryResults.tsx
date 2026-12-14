@@ -2,7 +2,7 @@ import { Star } from "lucide-react";
 import type { gameData } from "../../mocks/gameData";
 import { formatDate } from "./formatDate";
 import { getStatusBgColor } from "./gameStatusStyles";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 
 type GameLibraryResultsProps = {
   currentGamesInPage: (typeof gameData)[0][];
@@ -13,6 +13,8 @@ export default function GameLibraryResults({
   currentGamesInPage,
   handleClearFilters,
 }: GameLibraryResultsProps) {
+  const location = useLocation();
+  
   return (
     <div className="section-card p-0">
       {currentGamesInPage.length > 0 ? (
@@ -21,7 +23,7 @@ export default function GameLibraryResults({
             <li key={game.id}>
               <Link
                 to={`/collection/${game.id}`}
-                state={{ fromBacklogHaven: true }}
+                state={{ returnTo: `${location.pathname}${location.search}` }}
                 className="flex gap-3 border-b border-text-muted/30 last:border-b-0 p-3"
               >
                 {/* image */}

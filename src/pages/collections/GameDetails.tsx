@@ -15,16 +15,23 @@ export default function GameDetails() {
     window.scrollTo({ top: 0 });
   }, [location.pathname]);
 
+  const returnTo = location.state?.returnTo;
+
   return (
     <main className="flex flex-col gap-5 pb-20">
       <button
         type="button"
         className="flex items-center text-sm text-accent cursor-pointer"
         onClick={() => {
-          if(location.state?.fromBacklogHaven)
-            navigate(-1)
-
-          navigate("/home");
+          if (returnTo) {
+            // note: keep track of gameId for CurrentPlays (going back to the page)
+            navigate(returnTo, {
+              replace: true,
+              state: { activeGameId: location.state?.gameId },
+            });
+          } else {
+            navigate("/home", { replace: true });
+          }
         }}
       >
         <ChevronLeft className="size-5" /> Back
