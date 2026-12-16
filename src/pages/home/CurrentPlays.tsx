@@ -66,8 +66,8 @@ export default function CurrentPlays() {
       );
 
       // edge case: can't find game
-      if(activeGameIndex < 0) return;
-      
+      if (activeGameIndex < 0) return;
+
       setActiveIndex(activeGameIndex);
       scrollToSlide(activeGameIndex, "instant");
     }
@@ -195,10 +195,9 @@ export default function CurrentPlays() {
         >
           Currently Playing ({currentlyPlayingGames.length})
         </h2>
-        {/* todo replace with Link from react-router library */}
-        <a href="#" className="text-accent">
-          View All &gt;
-        </a>
+        <Link to={`/collection`} className="flex items-align text-accent">
+          View All <ChevronRight />
+        </Link>
       </div>
 
       {/* image carousel */}

@@ -107,6 +107,7 @@ const dateRangeFilter = (
 const NUM_GAMES_TO_DISPLAY = 8;
 const GAME_LIBRARY_CONFIG_LOCALSTORAGE_PATH = "game-library-configs";
 const SEARCH_PARAM_PAGE = "page";
+const SEARCH_PARAM_GAME_STATUS = "status";
 
 export default function GameLibrary({ games }: GameLibraryProps) {
   const [savedFilters] = useState(() => {
@@ -122,10 +123,6 @@ export default function GameLibrary({ games }: GameLibraryProps) {
 
   const [searchQuery, setSearchQuery] = useState(
     savedFilters?.searchQuery ?? "",
-  );
-
-  const [gameStatusFilters, setGameStatusFilters] = useState(
-    savedFilters?.gameStatusFilters ?? initialFilterOptions,
   );
 
   const [selectedSortOption, setSelectedSortOption] = useState(
@@ -151,7 +148,7 @@ export default function GameLibrary({ games }: GameLibraryProps) {
 
   const resetPage = () => {
     const nextParams = new URLSearchParams(searchParams);
-    nextParams.delete("page");
+    nextParams.delete(SEARCH_PARAM_PAGE);
     setSearchParams(nextParams, { replace: true });
   };
 
@@ -160,9 +157,30 @@ export default function GameLibrary({ games }: GameLibraryProps) {
     resetPage();
   };
 
-  const handleGameStatusFilterChanges = (filters: typeof gameStatusFilters) => {
-    setGameStatusFilters(filters);
-    resetPage();
+  const gameStatusParams = searchParams.getAll("status");
+  const gameStatusFilters = {
+    "Currently Playing": gameStatusParams?.includes("Currently Playing"),
+    Completed: gameStatusParams?.includes("Completed"),
+    Backlog: gameStatusParams?.includes("Backlog"),
+    Abandoned: gameStatusParams?.includes("Abandoned"),
+  };
+
+  const handleGameStatusFilterChanges = (
+    filters: typeof initialFilterOptions,
+  ) => {
+    const nextParams = new URLSearchParams(searchParams);
+
+    nextParams.delete(SEARCH_PARAM_GAME_STATUS);
+
+    // add filters
+    Object.entries(filters).forEach(([status, isActive]) => {
+      if (isActive) {
+        nextParams.append(SEARCH_PARAM_GAME_STATUS, status);
+      }
+    });
+
+    nextParams.delete(SEARCH_PARAM_PAGE);
+    setSearchParams(nextParams, { replace: true });
   };
 
   const handleSortChange = (option: typeof selectedSortOption) => {
@@ -207,7 +225,6 @@ export default function GameLibrary({ games }: GameLibraryProps) {
       GAME_LIBRARY_CONFIG_LOCALSTORAGE_PATH,
       JSON.stringify({
         searchQuery,
-        gameStatusFilters,
         selectedPlatformFilter,
         selectedDeviceFilter,
         selectedRatingFilter,
@@ -217,7 +234,6 @@ export default function GameLibrary({ games }: GameLibraryProps) {
     );
   }, [
     searchQuery,
-    gameStatusFilters,
     selectedPlatformFilter,
     selectedDeviceFilter,
     selectedRatingFilter,
@@ -259,12 +275,15 @@ export default function GameLibrary({ games }: GameLibraryProps) {
           `${selectedDateRangeFilters.dateField} · ${formatDate(selectedDateRangeFilters.startDate)} - ${formatDate(selectedDateRangeFilters.endDate)} `);
 
   const handleClearFilters = () => {
-    handleGameStatusFilterChanges(initialFilterOptions);
+    const nextParams = new URLSearchParams(searchParams);
+    nextParams.delete(SEARCH_PARAM_GAME_STATUS);
+    nextParams.delete(SEARCH_PARAM_PAGE);
+    setSearchParams(nextParams, { replace: true });
+    setSearchQuery("");
     setSelectedPlatformFilter(platformFilterOptions.at(0));
     setSelectedDeviceFilter(deviceFilterOptions.at(0));
     setSelectedRatingFilter(ratingFilterOptions.at(0));
-    handleDateRangeApply(null);
-    handleSearchChange("");
+    setSelectedDateRangeFilters(null);
   };
 
   const handleSort = (
@@ -423,13 +442,13 @@ export default function GameLibrary({ games }: GameLibraryProps) {
 
     const nextParams = new URLSearchParams(searchParams);
 
-    if(normalizedPageParam === null){
+    if (normalizedPageParam === null) {
       nextParams.delete(SEARCH_PARAM_PAGE);
-    }else{
+    } else {
       nextParams.set(SEARCH_PARAM_PAGE, normalizedPageParam);
     }
 
-    setSearchParams(nextParams, {replace: true});
+    setSearchParams(nextParams, { replace: true });
   }, [currentPage, pageParam, searchParams, setSearchParams]);
 
   const currentGamesInPage = filteredGames.slice(
