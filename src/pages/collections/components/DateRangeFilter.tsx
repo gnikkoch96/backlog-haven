@@ -6,8 +6,8 @@ import {
   monthFilterOptions,
   quickPresetsOptions,
   dateFieldOptions,
-} from "./gameLibraryOptions";
-import type { DateRangeSelection, SelectOption } from "../../types/filters";
+} from "../utils/gameLibraryOptions";
+import type { DateRangeSelection, SelectOption } from "../../../types/filters";
 
 type DateRangeFilterProps = {
   selectedDateRangeFilters: DateRangeSelection | null;

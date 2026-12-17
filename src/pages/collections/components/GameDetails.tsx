@@ -1,8 +1,8 @@
 import { useLocation, useNavigate, useParams } from "react-router";
-import { gameData } from "../../mocks/gameData";
+import { gameData } from "../../../mocks/gameData";
 import { ChevronLeft, Star } from "lucide-react";
-import { getStatusBgColor } from "./gameStatusStyles";
-import { formatDate } from "./formatDate";
+import { getStatusBgColor } from "../utils/gameStatusStyles";
+import { formatDate } from "../utils/formatDate";
 import { useEffect } from "react";
 
 export default function GameDetails() {

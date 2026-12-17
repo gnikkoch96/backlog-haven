@@ -1,7 +1,7 @@
-import Stats from "../../components/Stats";
-import { GAME_STATUS } from "../../constants/gameStatus";
-import { gameData } from "../../mocks/gameData";
-import type { StatItem } from "../../types/stats";
+import Stats from "../../../components/Stats";
+import { GAME_STATUS } from "../../../constants/gameStatus";
+import { gameData } from "../../../mocks/gameData";
+import type { StatItem } from "../../../types/stats";
 
 type CollectionStatsProps = {
   games: typeof gameData;

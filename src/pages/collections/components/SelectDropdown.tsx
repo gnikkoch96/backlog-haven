@@ -1,5 +1,5 @@
 import { ChevronDown, type LucideIcon } from "lucide-react";
-import type { SelectOption } from "../../types/filters";
+import type { SelectOption } from "../../../types/filters";
 
 type SelectDropdownProps = {
   icon?: LucideIcon;

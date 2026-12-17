@@ -11,17 +11,18 @@ import type {
   DateRangeSelection,
   GameStatusFilter,
   SelectOption,
-} from "../../types/filters";
+} from "../../../types/filters";
 import { useState } from "react";
 import SelectDropdown from "./SelectDropdown";
+
 import DateRangeFilter from "./DateRangeFilter";
 import {
   sortOptions,
   platformFilterOptions,
   deviceFilterOptions,
   ratingFilterOptions,
-} from "./gameLibraryOptions";
-import { getStatusBgColor } from "./gameStatusStyles";
+} from "../utils/gameLibraryOptions";
+import { getStatusBgColor } from "../utils/gameStatusStyles";
 
 type GameLibraryFiltersProps = {
   gameStatusFilters: GameStatusFilter;

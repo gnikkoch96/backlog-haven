@@ -4,7 +4,7 @@ import Home from "./pages/home/Home";
 import { MobileNavigation } from "./components/Navigation";
 import Collections from "./pages/collections/Collections";
 import { Route, Routes } from "react-router";
-import GameDetails from "./pages/collections/GameDetails";
+import GameDetails from "./pages/collections/components/GameDetails";
 
 function App() {
   return (

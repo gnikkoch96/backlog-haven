@@ -1,5 +1,5 @@
 import { gameData } from "../../mocks/gameData";
-import CollectionStats from "./CollectionStats";
+import CollectionStats from "./components/CollectionStats";
 import GameLibrary from "./GameLibrary";
 import { PlayingCardsFan } from "lucide-react";
 

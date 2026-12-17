@@ -1,195 +1,34 @@
 import { ChevronLeft, ChevronRight, LibraryBig, Search, X } from "lucide-react";
 import { gameData } from "../../mocks/gameData";
-import GameLibraryFilters from "./GameLibraryFilters";
-import { useEffect, useRef, useState } from "react";
+import GameLibraryFilters from "./components/GameLibraryFilters";
+import { useEffect, useRef } from "react";
 import {
-  sortOptions,
   platformFilterOptions,
   deviceFilterOptions,
   ratingFilterOptions,
-  monthFilterOptions,
-} from "./gameLibraryOptions";
-
-import type { DateRangeSelection } from "../../types/filters";
-import ActiveFilterPill from "./ActiveFilterPill";
-import GameLibraryResults from "./GameLibraryResults";
-import { formatDate } from "./formatDate";
+} from "./utils/gameLibraryOptions";
+import ActiveFilterPill from "./components/ActiveFilterPill";
+import GameLibraryResults from "./components/GameLibraryResults";
 import { useSearchParams } from "react-router";
+import useGameLibraryFilters from "./hooks/useGameLibraryFilters";
+
+const NUM_GAMES_TO_DISPLAY = 8;
+const SEARCH_PARAM_PAGE = "page";
 
 type GameLibraryProps = {
   games: typeof gameData;
 };
 
-const initialFilterOptions = {
-  "Currently Playing": false,
-  Completed: false,
-  Backlog: false,
-  Abandoned: false,
-};
-
-const dateRangeFilter = (
-  game: (typeof gameData)[0],
-  selectedDateRangeFilters: DateRangeSelection | null,
-) => {
-  if (
-    selectedDateRangeFilters === null ||
-    selectedDateRangeFilters?.preset === "All Time"
-  )
-    return true;
-
-  const currentDate = new Date();
-  let gameDate;
-
-  if (selectedDateRangeFilters?.dateField === "Date Added") {
-    gameDate = new Date(game.dateAdded);
-  } else if (selectedDateRangeFilters?.dateField === "Date Started") {
-    if (game.dateStarted === null) return false;
-    gameDate = new Date(game.dateStarted);
-  } else {
-    if (game.dateFinished === null) return false;
-    gameDate = new Date(game.dateFinished);
-  }
-
-  // check for quick preset
-  if (selectedDateRangeFilters.preset) {
-    switch (selectedDateRangeFilters.preset) {
-      case "This Month":
-        return (
-          currentDate.getUTCFullYear() === gameDate.getUTCFullYear() &&
-          currentDate.getUTCMonth() === gameDate.getUTCMonth()
-        );
-      case "Last Month":
-        // handles edge case where we are in january and the year count changes for last month
-        const lastMonth = new Date(
-          Date.UTC(
-            currentDate.getUTCFullYear(),
-            currentDate.getUTCMonth() - 1,
-            1,
-          ),
-        );
-        return (
-          lastMonth.getUTCFullYear() === gameDate.getUTCFullYear() &&
-          lastMonth.getUTCMonth() === gameDate.getUTCMonth()
-        );
-      case "This Year":
-        return currentDate.getUTCFullYear() === gameDate.getUTCFullYear();
-      case "Last Year":
-        return currentDate.getUTCFullYear() - 1 === gameDate.getUTCFullYear();
-    }
-  } else if (
-    // check for year and/or month
-    selectedDateRangeFilters.year &&
-    selectedDateRangeFilters.year !== ""
-  ) {
-    if (
-      selectedDateRangeFilters.month &&
-      selectedDateRangeFilters.month !== ""
-    ) {
-      // year and month
-      return (
-        String(gameDate.getUTCFullYear()) === selectedDateRangeFilters.year &&
-        monthFilterOptions.at(gameDate.getUTCMonth() + 1)?.value ===
-          selectedDateRangeFilters.month
-      );
-    }
-
-    // year only
-    return String(gameDate.getUTCFullYear()) === selectedDateRangeFilters.year;
-  } else {
-    // custom range
-    const startDate = new Date(selectedDateRangeFilters.startDate!);
-    const endDate = new Date(selectedDateRangeFilters.endDate!);
-
-    return startDate <= gameDate && gameDate <= endDate;
-  }
-};
-
-const NUM_GAMES_TO_DISPLAY = 8;
-const GAME_LIBRARY_CONFIG_LOCALSTORAGE_PATH = "game-library-configs";
-const SEARCH_PARAM_PAGE = "page";
-
 export default function GameLibrary({ games }: GameLibraryProps) {
-  const [savedFilters] = useState(() => {
-    try {
-      const stored = localStorage.getItem(
-        GAME_LIBRARY_CONFIG_LOCALSTORAGE_PATH,
-      );
-      return stored ? JSON.parse(stored) : null;
-    } catch (e) {
-      return null;
-    }
-  });
-
-  const [searchQuery, setSearchQuery] = useState(
-    savedFilters?.searchQuery ?? "",
-  );
-
-  const [gameStatusFilters, setGameStatusFilters] = useState(
-    savedFilters?.gameStatusFilters ?? initialFilterOptions,
-  );
-
-  const [selectedSortOption, setSelectedSortOption] = useState(
-    savedFilters?.selectedSortOption ?? sortOptions.at(0),
-  );
-  const [selectedPlatformFilter, setSelectedPlatformFilter] = useState(
-    savedFilters?.selectedPlatformFilter ?? platformFilterOptions.at(0),
-  );
-  const [selectedDeviceFilter, setSelectedDeviceFilter] = useState(
-    savedFilters?.selectedDeviceFilter ?? deviceFilterOptions.at(0),
-  );
-  const [selectedRatingFilter, setSelectedRatingFilter] = useState(
-    savedFilters?.selectedRatingFilter ?? ratingFilterOptions.at(0),
-  );
-  const [selectedDateRangeFilters, setSelectedDateRangeFilters] =
-    useState<DateRangeSelection | null>(
-      savedFilters?.selectedDateRangeFilters ?? null,
-    );
-
   const [searchParams, setSearchParams] = useSearchParams();
 
+  // used to take user back to the top of the game library results
   const resultsStartRef = useRef<HTMLDivElement>(null);
 
   const resetPage = () => {
     const nextParams = new URLSearchParams(searchParams);
     nextParams.delete("page");
     setSearchParams(nextParams, { replace: true });
-  };
-
-  const handleSearchChange = (query: string) => {
-    setSearchQuery(query);
-    resetPage();
-  };
-
-  const handleGameStatusFilterChanges = (filters: typeof gameStatusFilters) => {
-    setGameStatusFilters(filters);
-    resetPage();
-  };
-
-  const handleSortChange = (option: typeof selectedSortOption) => {
-    setSelectedSortOption(option);
-    resetPage();
-  };
-
-  const handlePlatformFilterChange = (
-    option: typeof selectedPlatformFilter,
-  ) => {
-    setSelectedPlatformFilter(option);
-    resetPage();
-  };
-
-  const handleDeviceFilterChange = (option: typeof selectedDeviceFilter) => {
-    setSelectedDeviceFilter(option);
-    resetPage();
-  };
-
-  const handleRatingFilterChange = (option: typeof selectedRatingFilter) => {
-    setSelectedRatingFilter(option);
-    resetPage();
-  };
-
-  const handleDateRangeApply = (filters: DateRangeSelection | null) => {
-    setSelectedDateRangeFilters(filters);
-    resetPage();
   };
 
   const handlePageChange = (page: number) => {
@@ -201,207 +40,28 @@ export default function GameLibrary({ games }: GameLibraryProps) {
     setSearchParams(nextParams, { replace: true });
   };
 
-  // Save filter settings in local storage.
-  useEffect(() => {
-    localStorage.setItem(
-      GAME_LIBRARY_CONFIG_LOCALSTORAGE_PATH,
-      JSON.stringify({
-        searchQuery,
-        gameStatusFilters,
-        selectedPlatformFilter,
-        selectedDeviceFilter,
-        selectedRatingFilter,
-        selectedDateRangeFilters,
-        selectedSortOption,
-      }),
-    );
-  }, [
+  const {
     searchQuery,
     gameStatusFilters,
+    selectedSortOption,
     selectedPlatformFilter,
     selectedDeviceFilter,
     selectedRatingFilter,
     selectedDateRangeFilters,
-    selectedSortOption,
-  ]);
-
-  // status[0] = game status, status[1] = is checked
-  const checkedStatuses = Object.entries(gameStatusFilters)
-    .filter((status) => status[1] === true)
-    .map((status) => status[0]);
-
-  const hasActiveFilters =
-    checkedStatuses.length > 0 ||
-    selectedPlatformFilter?.value ||
-    selectedDeviceFilter?.value ||
-    selectedRatingFilter?.value ||
-    searchQuery ||
-    (selectedDateRangeFilters &&
-      ((selectedDateRangeFilters.preset !== "All Time" &&
-        selectedDateRangeFilters.preset) ||
-        selectedDateRangeFilters.year ||
-        selectedDateRangeFilters.startDate));
-
-  const dateFilterLabel =
-    selectedDateRangeFilters &&
-    (selectedDateRangeFilters.preset &&
-    selectedDateRangeFilters.preset !== "All Time"
-      ? `${selectedDateRangeFilters.dateField} · ${selectedDateRangeFilters.preset}`
-      : selectedDateRangeFilters.year
-        ? selectedDateRangeFilters.month
-          ? // month year pill
-            `${selectedDateRangeFilters.dateField} · ${selectedDateRangeFilters.month} ${selectedDateRangeFilters.year}`
-          : // year pill
-            `${selectedDateRangeFilters.dateField} · ${selectedDateRangeFilters.year}`
-        : selectedDateRangeFilters?.startDate &&
-          selectedDateRangeFilters.endDate &&
-          // date range pill
-          `${selectedDateRangeFilters.dateField} · ${formatDate(selectedDateRangeFilters.startDate)} - ${formatDate(selectedDateRangeFilters.endDate)} `);
-
-  const handleClearFilters = () => {
-    handleGameStatusFilterChanges(initialFilterOptions);
-    setSelectedPlatformFilter(platformFilterOptions.at(0));
-    setSelectedDeviceFilter(deviceFilterOptions.at(0));
-    setSelectedRatingFilter(ratingFilterOptions.at(0));
-    handleDateRangeApply(null);
-    handleSearchChange("");
-  };
-
-  const handleSort = (
-    gameA: (typeof gameData)[0],
-    gameB: (typeof gameData)[0],
-  ): number => {
-    switch (selectedSortOption?.value) {
-      case "date-add-desc":
-        return (
-          new Date(gameB.dateAdded).getTime() -
-          new Date(gameA.dateAdded).getTime()
-        );
-      case "date-add-asc":
-        return (
-          new Date(gameA.dateAdded).getTime() -
-          new Date(gameB.dateAdded).getTime()
-        );
-      case "date-start-desc":
-        if (gameA.dateStarted && gameB.dateStarted) {
-          return (
-            new Date(gameB.dateStarted).getTime() -
-            new Date(gameA.dateStarted).getTime()
-          );
-        } else if (gameA.dateStarted && !gameB.dateStarted) {
-          return -1;
-        } else if (gameB.dateStarted && !gameA.dateStarted) {
-          return 1;
-        } else {
-          // both games have no date started so sort by title
-          return gameA.title.localeCompare(gameB.title);
-        }
-      case "date-start-asc":
-        if (gameA.dateStarted && gameB.dateStarted) {
-          return (
-            new Date(gameA.dateStarted).getTime() -
-            new Date(gameB.dateStarted).getTime()
-          );
-        } else if (gameA.dateStarted && !gameB.dateStarted) {
-          return -1;
-        } else if (gameB.dateStarted && !gameA.dateStarted) {
-          return 1;
-        } else {
-          // both games have no date started so sort by title
-          return gameA.title.localeCompare(gameB.title);
-        }
-      case "date-finish-desc":
-        if (gameA.dateFinished && gameB.dateFinished) {
-          return (
-            new Date(gameB.dateFinished).getTime() -
-            new Date(gameA.dateFinished).getTime()
-          );
-        } else if (gameA.dateFinished && !gameB.dateFinished) {
-          return -1;
-        } else if (gameB.dateFinished && !gameA.dateFinished) {
-          return 1;
-        } else {
-          // both games have no date started so sort by title
-          return gameA.title.localeCompare(gameB.title);
-        }
-      case "date-finish-asc":
-        if (gameA.dateFinished && gameB.dateFinished) {
-          return (
-            new Date(gameA.dateFinished).getTime() -
-            new Date(gameB.dateFinished).getTime()
-          );
-        } else if (gameA.dateFinished && !gameB.dateFinished) {
-          return -1;
-        } else if (gameB.dateFinished && !gameA.dateFinished) {
-          return 1;
-        } else {
-          // both games have no date started so sort by title
-          return gameA.title.localeCompare(gameB.title);
-        }
-      case "rating-desc":
-        if (gameA.rating && gameB.rating) {
-          return gameB.rating - gameA.rating;
-        } else if (gameA.rating && !gameB.rating) {
-          return -1;
-        } else if (gameB.rating && !gameA.rating) {
-          return 1;
-        } else {
-          // both games have no date started so sort by title
-          return gameA.title.localeCompare(gameB.title);
-        }
-      case "rating-asc":
-        if (gameA.rating && gameB.rating) {
-          return gameA.rating - gameB.rating;
-        } else if (gameA.rating && !gameB.rating) {
-          return -1;
-        } else if (gameB.rating && !gameA.rating) {
-          return 1;
-        } else {
-          // both games have no date started so sort by title
-          return gameA.title.localeCompare(gameB.title);
-        }
-      case "title-asc":
-        return gameA.title.localeCompare(gameB.title);
-      case "title-desc":
-        return gameB.title.localeCompare(gameA.title);
-    }
-    return 0;
-  };
-
-  const handleClearSearch = () => {
-    handleSearchChange("");
-  };
-
-  const filteredGames = games
-    .filter((game) => {
-      // note for each matches the first check is a bypass check if the filter is not used
-      const matchesStatus =
-        checkedStatuses.length === 0 || checkedStatuses.includes(game.status);
-
-      const matchesPlatform =
-        !selectedPlatformFilter?.value ||
-        game.platform === selectedPlatformFilter?.value;
-
-      const matchesDevice =
-        !selectedDeviceFilter?.value ||
-        game.device === selectedDeviceFilter.value;
-
-      const matchesRating =
-        !selectedRatingFilter?.value ||
-        (game.rating && game.rating >= Number(selectedRatingFilter.value));
-
-      const matchesSearch = !searchQuery || game.title.includes(searchQuery);
-
-      return (
-        matchesStatus &&
-        dateRangeFilter(game, selectedDateRangeFilters) &&
-        matchesDevice &&
-        matchesPlatform &&
-        matchesRating &&
-        matchesSearch
-      );
-    })
-    .sort((a, b) => handleSort(a, b));
+    hasActiveFilters,
+    dateFilterLabel,
+    filteredGames,
+    checkedStatuses,
+    handleSearchChange,
+    handleGameStatusFilterChanges,
+    handleSortChange,
+    handlePlatformFilterChange,
+    handleDeviceFilterChange,
+    handleRatingFilterChange,
+    handleDateRangeApply,
+    handleClearFilters,
+    handleClearSearch,
+  } = useGameLibraryFilters(games, resetPage);
 
   const maxPages = Math.ceil(filteredGames.length / NUM_GAMES_TO_DISPLAY);
 
@@ -423,15 +83,15 @@ export default function GameLibrary({ games }: GameLibraryProps) {
 
     const nextParams = new URLSearchParams(searchParams);
 
-    if(normalizedPageParam === null){
+    if (normalizedPageParam === null) {
       nextParams.delete(SEARCH_PARAM_PAGE);
-    }else{
+    } else {
       nextParams.set(SEARCH_PARAM_PAGE, normalizedPageParam);
     }
 
-    setSearchParams(nextParams, {replace: true});
+    setSearchParams(nextParams, { replace: true });
   }, [currentPage, pageParam, searchParams, setSearchParams]);
-
+  
   const currentGamesInPage = filteredGames.slice(
     currentPage * NUM_GAMES_TO_DISPLAY,
     currentPage * NUM_GAMES_TO_DISPLAY + NUM_GAMES_TO_DISPLAY,
@@ -503,7 +163,7 @@ export default function GameLibrary({ games }: GameLibraryProps) {
           <ActiveFilterPill
             label={`Status · ${checkedStatuses.join(", ")}`}
             handleClose={() => {
-              handleGameStatusFilterChanges(initialFilterOptions);
+              handleGameStatusFilterChanges(null);
             }}
           />
         )}

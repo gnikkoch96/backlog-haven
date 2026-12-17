@@ -1,7 +1,7 @@
 import { Star } from "lucide-react";
-import type { gameData } from "../../mocks/gameData";
-import { formatDate } from "./formatDate";
-import { getStatusBgColor } from "./gameStatusStyles";
+import type { gameData } from "../../../mocks/gameData";
+import { formatDate } from "../utils/formatDate";
+import { getStatusBgColor } from "../utils/gameStatusStyles";
 import { Link, useLocation } from "react-router";
 
 type GameLibraryResultsProps = {
@@ -14,7 +14,7 @@ export default function GameLibraryResults({
   handleClearFilters,
 }: GameLibraryResultsProps) {
   const location = useLocation();
-  
+
   return (
     <div className="section-card p-0">
       {currentGamesInPage.length > 0 ? (
