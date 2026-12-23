@@ -249,7 +249,7 @@ export default function CurrentPlays() {
 
         <ul
           ref={carouselRef}
-          className="flex gap-3 overflow-x-auto snap-x snap-mandatory px-[15%] "
+          className="flex gap-3 overflow-x-auto snap-x snap-mandatory px-[15%] scrollbar-none"
           onPointerDown={pauseAutoScroll}
           onWheel={pauseAutoScroll}
         >

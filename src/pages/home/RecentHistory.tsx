@@ -26,7 +26,7 @@ export default function RecentCompletions() {
   return (
     <section
       aria-labelledby="recent-completions-heading"
-      className="section-card"
+      className="section-card "
     >
       {/* label + view all */}
       <div className="flex justify-between">
@@ -43,7 +43,7 @@ export default function RecentCompletions() {
       </div>
 
       {/* recent completed games */}
-      <ul className="flex overflow-x-auto">
+      <ul className="flex overflow-x-auto scrollbar-none">
         {displayedRecentHistory.map((game) => {
           const isCompleted = game.status === GAME_STATUS.COMPLETED;
           const StatusIcon = isCompleted ? Check : Minus;
