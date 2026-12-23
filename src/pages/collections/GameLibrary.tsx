@@ -9,7 +9,7 @@ import {
 } from "./utils/gameLibraryOptions";
 import ActiveFilterPill from "./components/ActiveFilterPill";
 import GameLibraryResults from "./components/GameLibraryResults";
-import { useSearchParams } from "react-router";
+import { useLocation, useSearchParams } from "react-router";
 import useGameLibraryFilters from "./hooks/useGameLibraryFilters";
 
 const NUM_GAMES_TO_DISPLAY = 8;
@@ -40,14 +40,11 @@ export default function GameLibrary({ games }: GameLibraryProps) {
     setSearchParams(nextParams, { replace: true });
   };
 
+  const location = useLocation();
+  const collectionPreset = location.state?.collectionPreset;
+
   const {
-    searchQuery,
-    gameStatusFilters,
-    selectedSortOption,
-    selectedPlatformFilter,
-    selectedDeviceFilter,
-    selectedRatingFilter,
-    selectedDateRangeFilters,
+    filters,
     hasActiveFilters,
     dateFilterLabel,
     filteredGames,
@@ -61,7 +58,7 @@ export default function GameLibrary({ games }: GameLibraryProps) {
     handleDateRangeApply,
     handleClearFilters,
     handleClearSearch,
-  } = useGameLibraryFilters(games, resetPage);
+  } = useGameLibraryFilters({ games, resetPage, collectionPreset });
 
   const maxPages = Math.ceil(filteredGames.length / NUM_GAMES_TO_DISPLAY);
 
@@ -91,7 +88,7 @@ export default function GameLibrary({ games }: GameLibraryProps) {
 
     setSearchParams(nextParams, { replace: true });
   }, [currentPage, pageParam, searchParams, setSearchParams]);
-  
+
   const currentGamesInPage = filteredGames.slice(
     currentPage * NUM_GAMES_TO_DISPLAY,
     currentPage * NUM_GAMES_TO_DISPLAY + NUM_GAMES_TO_DISPLAY,
@@ -117,11 +114,11 @@ export default function GameLibrary({ games }: GameLibraryProps) {
             name="game-search"
             id="game-search"
             placeholder="Search Game..."
-            value={searchQuery}
+            value={filters.searchQuery}
             onChange={(e) => handleSearchChange(e.currentTarget.value)}
-            className={`w-32 rounded-md bg-card/50 border border-text-muted/30 text-text-primary text-xs py-2 pl-6 ${searchQuery ? "pr-5" : "pr-2"}`}
+            className={`w-32 rounded-md bg-card/50 border border-text-muted/30 text-text-primary text-xs py-2 pl-6 ${filters.searchQuery ? "pr-5" : "pr-2"}`}
           />
-          {searchQuery && (
+          {filters.searchQuery && (
             <button
               type="button"
               className="absolute right-2 text-text-primary top-1/2 -translate-y-1/2"
@@ -135,12 +132,7 @@ export default function GameLibrary({ games }: GameLibraryProps) {
 
       {/* filters */}
       <GameLibraryFilters
-        gameStatusFilters={gameStatusFilters}
-        selectedSortOption={selectedSortOption}
-        selectedDeviceFilter={selectedDeviceFilter}
-        selectedPlatformFilter={selectedPlatformFilter}
-        selectedRatingFilter={selectedRatingFilter}
-        selectedDateRangeFilters={selectedDateRangeFilters}
+        filters={filters}
         handleDeviceFilterChange={handleDeviceFilterChange}
         handlePlatformFilterChange={handlePlatformFilterChange}
         handleRatingFilterChange={handleRatingFilterChange}
@@ -152,9 +144,9 @@ export default function GameLibrary({ games }: GameLibraryProps) {
       {/* active filter pills */}
       <div ref={resultsStartRef} className="flex flex-wrap gap-2">
         {/* search */}
-        {searchQuery && (
+        {filters.searchQuery && (
           <ActiveFilterPill
-            label={`Search "${searchQuery}"`}
+            label={`Search "${filters.searchQuery}"`}
             handleClose={handleClearSearch}
           />
         )}
@@ -168,27 +160,27 @@ export default function GameLibrary({ games }: GameLibraryProps) {
           />
         )}
         {/* platform */}
-        {selectedPlatformFilter?.value && (
+        {filters.selectedPlatformFilter?.value && (
           <ActiveFilterPill
-            label={`Platform · ${selectedPlatformFilter?.label}`}
+            label={`Platform · ${filters.selectedPlatformFilter?.label}`}
             handleClose={() => {
               handlePlatformFilterChange(platformFilterOptions.at(0));
             }}
           />
         )}
         {/* device  */}
-        {selectedDeviceFilter?.value && (
+        {filters.selectedDeviceFilter?.value && (
           <ActiveFilterPill
-            label={`Device · ${selectedDeviceFilter?.label}`}
+            label={`Device · ${filters.selectedDeviceFilter?.label}`}
             handleClose={() => {
               handleDeviceFilterChange(deviceFilterOptions.at(0));
             }}
           />
         )}
         {/* rating  */}
-        {selectedRatingFilter?.value && (
+        {filters.selectedRatingFilter?.value && (
           <ActiveFilterPill
-            label={`Rating ≥ ${selectedRatingFilter.label}`}
+            label={`Rating ≥ ${filters.selectedRatingFilter.label}`}
             handleClose={() => {
               handleRatingFilterChange(ratingFilterOptions.at(0));
             }}

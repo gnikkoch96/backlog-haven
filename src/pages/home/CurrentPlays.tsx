@@ -3,6 +3,7 @@ import { useState, useRef, useEffect } from "react";
 import { gameData } from "../../mocks/gameData";
 import { GAME_STATUS } from "../../constants/gameStatus";
 import { Link, useLocation } from "react-router";
+import { COLLECTION_PRESETS } from "../../constants/collectionPresets";
 
 const MS_PER_DAY = 1000 * 60 * 60 * 24;
 const AUTO_SCROLL_DELAY = 7000;
@@ -66,8 +67,8 @@ export default function CurrentPlays() {
       );
 
       // edge case: can't find game
-      if(activeGameIndex < 0) return;
-      
+      if (activeGameIndex < 0) return;
+
       setActiveIndex(activeGameIndex);
       scrollToSlide(activeGameIndex, "instant");
     }
@@ -196,9 +197,13 @@ export default function CurrentPlays() {
           Currently Playing ({currentlyPlayingGames.length})
         </h2>
         {/* todo replace with Link from react-router library */}
-        <a href="#" className="text-accent">
+        <Link
+          to={`/collection`}
+          className="text-accent"
+          state={{ collectionPreset: COLLECTION_PRESETS.CURRENT_PLAYING_ONLY }}
+        >
           View All &gt;
-        </a>
+        </Link>
       </div>
 
       {/* image carousel */}

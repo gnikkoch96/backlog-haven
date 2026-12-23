@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import type {
   DateRangeSelection,
+  FilterState,
   GameStatusFilter,
   SelectOption,
 } from "../../../types/filters";
@@ -25,12 +26,7 @@ import {
 import { getStatusBgColor } from "../utils/gameStatusStyles";
 
 type GameLibraryFiltersProps = {
-  gameStatusFilters: GameStatusFilter;
-  selectedSortOption: SelectOption | undefined;
-  selectedPlatformFilter: SelectOption | undefined;
-  selectedDateRangeFilters: DateRangeSelection | null;
-  selectedDeviceFilter: SelectOption | undefined;
-  selectedRatingFilter: SelectOption | undefined;
+  filters: FilterState;
   handleGameStatusFilterChanges: (
     newGameStatusFilters: GameStatusFilter,
   ) => void;
@@ -47,12 +43,7 @@ type GameLibraryFiltersProps = {
 };
 
 export default function GameLibraryFilters({
-  gameStatusFilters,
-  selectedSortOption,
-  selectedPlatformFilter,
-  selectedDeviceFilter,
-  selectedRatingFilter,
-  selectedDateRangeFilters,
+  filters,
   handleGameStatusFilterChanges,
   handlePlatformFilterChange,
   handleDeviceFilterChange,
@@ -72,14 +63,11 @@ export default function GameLibraryFilters({
       <div className="flex flex-col gap-2">
         {/* status button filter */}
         <ul className="flex gap-2 truncate scrollbar-none overflow-x-auto text-text-muted">
-          {Object.entries(gameStatusFilters).map((gameStatusFilter) => {
+          {Object.entries(filters.gameStatusFilters).map((gameStatusFilter) => {
             const [gameStatus, isGameStatusChecked] = gameStatusFilter;
 
             return (
-              <li
-                key={gameStatus}
-                className="flex gap-1"
-              >
+              <li key={gameStatus} className="flex gap-1">
                 <input
                   type="checkbox"
                   name="gameStatusFilter"
@@ -87,7 +75,7 @@ export default function GameLibraryFilters({
                   checked={isGameStatusChecked}
                   onChange={(event) => {
                     handleGameStatusFilterChanges({
-                      ...gameStatusFilters,
+                      ...filters.gameStatusFilters,
                       [gameStatus]: event.currentTarget.checked,
                     });
                   }}
@@ -127,7 +115,7 @@ export default function GameLibraryFilters({
             ariaLabel="Sort Options"
             defaultLabel="Sort Options"
             options={sortOptions}
-            selectedOption={selectedSortOption}
+            selectedOption={filters.selectedSortOption}
             onSelectedOption={handleSortChange}
           />
         </div>
@@ -141,7 +129,7 @@ export default function GameLibraryFilters({
               defaultLabel="Platform"
               icon={Monitor}
               options={platformFilterOptions}
-              selectedOption={selectedPlatformFilter}
+              selectedOption={filters.selectedPlatformFilter}
               onSelectedOption={handlePlatformFilterChange}
             />
 
@@ -151,7 +139,7 @@ export default function GameLibraryFilters({
               defaultLabel="Device"
               icon={Gamepad}
               options={deviceFilterOptions}
-              selectedOption={selectedDeviceFilter}
+              selectedOption={filters.selectedDeviceFilter}
               onSelectedOption={handleDeviceFilterChange}
             />
 
@@ -161,7 +149,7 @@ export default function GameLibraryFilters({
               defaultLabel="Rating"
               icon={Star}
               options={ratingFilterOptions}
-              selectedOption={selectedRatingFilter}
+              selectedOption={filters.selectedRatingFilter}
               onSelectedOption={handleRatingFilterChange}
             />
 
@@ -193,7 +181,7 @@ export default function GameLibraryFilters({
             onClick={handleDateRangeClose}
           />
           <DateRangeFilter
-            selectedDateRangeFilters={selectedDateRangeFilters}
+            selectedDateRangeFilters={filters.selectedDateRangeFilters}
             handleDateRangeClose={handleDateRangeClose}
             handleDateRangeApply={handleDateRangeApply}
           />

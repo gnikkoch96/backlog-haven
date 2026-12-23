@@ -25,3 +25,13 @@ export type SelectOption = {
   label: string;
   value: string;
 };
+
+export type FilterState = {
+  searchQuery: string;
+  gameStatusFilters: GameStatusFilter;
+  selectedSortOption: SelectOption;
+  selectedPlatformFilter: SelectOption | undefined;
+  selectedDeviceFilter: SelectOption | undefined;
+  selectedRatingFilter: SelectOption | undefined;
+  selectedDateRangeFilters: DateRangeSelection | null;
+};
