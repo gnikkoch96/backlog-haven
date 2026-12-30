@@ -36,10 +36,9 @@ export default function RecentCompletions() {
         >
           Recent History
         </h2>
-        {/* todo replace with Link from react-router library */}
-        <a href="#" className="text-accent">
+        <Link to="/history" className="text-accent">
           View All &gt;
-        </a>
+        </Link>
       </div>
 
       {/* recent completed games */}
