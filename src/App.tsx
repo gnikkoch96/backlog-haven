@@ -6,6 +6,7 @@ import Collections from "./pages/collections/Collections";
 import { Route, Routes } from "react-router";
 import GameDetails from "./pages/collections/components/GameDetails";
 import NotFound from "./pages/NotFound";
+import History from "./pages/history/History";
 
 function App() {
   return (
@@ -19,6 +20,7 @@ function App() {
           <Route path="home" element={<Home />} />
           <Route path="collection" element={<Collections />} />
           <Route path="collection/:gameId" element={<GameDetails />} />
+          <Route path="/history" element={<History />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </div>

@@ -7,7 +7,7 @@ export default function Collections() {
   const games = gameData;
 
   return (
-    <main className="flex flex-col gap-3 pb-18 px-2">
+    <main className="main-content">
       <h1 className="flex gap-2 text-text-primary text-xl font-semibold">
         <PlayingCardsFan aria-hidden="true" className="text-accent" />
         My Collection

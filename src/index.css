@@ -34,3 +34,7 @@ input {
 @utility section-card {
   @apply flex flex-col gap-3 border border-text-muted/30 rounded-xl bg-surface p-3;
 }
+
+@utility main-content {
+  @apply flex flex-col gap-3 pb-18 px-2;
+}

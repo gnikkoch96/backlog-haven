@@ -5,7 +5,7 @@ type GameNote = {
   rating?: number;
 };
 
-type GameEntry = {
+export type GameEntry = {
   id: string;
   title: string;
   platform: string;
